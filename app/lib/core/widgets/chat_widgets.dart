@@ -574,31 +574,31 @@ class DroptixBottomNav extends StatelessWidget {
       label: 'Home',
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
-      size: 22.0,
+      size: 21.0,
     ),
     (
       label: 'Saved',
       icon: Icons.bookmark_outline_rounded,
       activeIcon: Icons.bookmark_rounded,
-      size: 21.0,
+      size: 20.0,
     ),
     (
       label: 'Sell',
       icon: Icons.sell_outlined,
       activeIcon: Icons.sell_rounded,
-      size: 20.0,
+      size: 18.0,
     ),
     (
       label: 'Chat',
       icon: Icons.chat_bubble_outline_rounded,
       activeIcon: Icons.chat_bubble_rounded,
-      size: 19.5,
+      size: 19.0,
     ),
     (
       label: 'Profile',
       icon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,
-      size: 22.0,
+      size: 21.0,
     ),
   ];
 
@@ -614,7 +614,7 @@ class DroptixBottomNav extends StatelessWidget {
           12,
         ),
         child: Container(
-          height: 62,
+          height: 66,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
@@ -637,31 +637,52 @@ class DroptixBottomNav extends StatelessWidget {
               final isSelected = currentIndex == i;
               final isCenter = i == 2;
               final iconData = isSelected ? item.activeIcon : item.icon;
+              final labelStyle = AppTextStyles.caption.copyWith(
+                fontSize: 10,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.textSecondary.withAlpha(195),
+                height: 1.1,
+              );
 
               Widget content;
               if (isCenter) {
-                content = AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.primary
-                        : AppColors.primary.withAlpha(48),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    iconData,
-                    color: isSelected
-                        ? AppColors.onPrimary
-                        : AppColors.textPrimary,
-                    size: item.size,
-                  ),
+                content = Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.primary.withAlpha(48),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        iconData,
+                        color: isSelected
+                            ? AppColors.onPrimary
+                            : AppColors.textPrimary,
+                        size: item.size,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.label,
+                      style: labelStyle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 );
               } else {
                 final iconColor = isSelected
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary.withAlpha(190);
+                    ? AppColors.primary
+                    : AppColors.textSecondary.withAlpha(195);
                 final iconWidget = i == 3
                     ? _NavUnreadIcon(
                         icon: iconData,
@@ -673,17 +694,15 @@ class DroptixBottomNav extends StatelessWidget {
 
                 content = Column(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     iconWidget,
-                    const SizedBox(height: 5),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: isSelected ? 4 : 0,
-                      height: isSelected ? 4 : 0,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
+                    const SizedBox(height: 4),
+                    Text(
+                      item.label,
+                      style: labelStyle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 );
