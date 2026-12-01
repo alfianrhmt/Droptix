@@ -19,8 +19,9 @@ class BannerItem {
   final dynamic appBanner;
 }
 
-/// Carousel banner bergaya kartu foto full-bleed (portrait/tall card)
-/// dengan kartu berikutnya mengintip di sisi kanan dan teks minimalis di bawah.
+/// Carousel slide editorial & promosi aplikasi Droptix di bagian atas Home.
+/// Menampilkan foto penuh dengan badge, judul, subjudul, tombol CTA,
+/// serta varian triptych poster event.
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({
     super.key,
@@ -36,7 +37,7 @@ class BannerCarousel extends StatefulWidget {
 }
 
 class _BannerCarouselState extends State<BannerCarousel> {
-  final PageController _ctrl = PageController(viewportFraction: 0.74);
+  final PageController _ctrl = PageController(viewportFraction: 0.90);
   int _page = 0;
 
   @override
@@ -50,7 +51,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     final items = widget.items.take(5).toList();
     if (items.isEmpty) {
       return const SizedBox(
-        height: 220,
+        height: 170,
         child: EmptyState(
           icon: Icons.image_not_supported_outlined,
           message: 'Tidak ada banner tersedia.',
@@ -58,180 +59,473 @@ class _BannerCarouselState extends State<BannerCarousel> {
       );
     }
 
-    return SizedBox(
-      height: 248,
-      child: PageView.builder(
-        controller: _ctrl,
-        padEnds: false,
-        itemCount: items.length,
-        onPageChanged: (i) => setState(() => _page = i),
-        itemBuilder: (context, i) {
-          final item = items[i];
-          final isActive = i == _page;
-          final isFirst = i == 0;
-          final isLast = i == items.length - 1;
-          return AnimatedPadding(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(
-              left: isFirst ? AppSpacing.screenH : 6,
-              right: isLast ? AppSpacing.screenH : 6,
-              top: isActive ? 0 : 10,
-              bottom: isActive ? 0 : 10,
-            ),
-            child: GestureDetector(
-              onTap: () => widget.onTap?.call(item),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: _EditorialBannerCard(item: item),
+    return Column(
+      children: [
+        SizedBox(
+          height: 172,
+          child: PageView.builder(
+            controller: _ctrl,
+            itemCount: items.length,
+            onPageChanged: (i) => setState(() => _page = i),
+            itemBuilder: (context, i) {
+              final item = items[i];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: GestureDetector(
+                  onTap: () => widget.onTap?.call(item),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    child: _BannerCard(item: item),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(items.length, (i) {
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: _page == i ? 18 : 6,
+              height: 5,
+              decoration: BoxDecoration(
+                color: _page == i ? AppColors.primary : AppColors.chipInactive,
+                borderRadius: BorderRadius.circular(AppRadius.full),
               ),
-            ),
-          );
-        },
-      ),
+            );
+          }),
+        ),
+      ],
     );
   }
 }
 
-class _EditorialBannerCard extends StatelessWidget {
-  const _EditorialBannerCard({required this.item});
+class _BannerCard extends StatelessWidget {
+  const _BannerCard({required this.item});
   final BannerItem item;
 
   @override
   Widget build(BuildContext context) {
     final banner = item.appBanner;
-    String? rawImageUrl = item.imageUrl;
-    String title = item.eventName;
-    String? overline;
-
     if (banner != null) {
-      title = (banner.title as String?)?.isNotEmpty == true
-          ? banner.title as String
-          : item.eventName;
-      overline = (banner.badge as String?)?.isNotEmpty == true
-          ? banner.badge as String
-          : (banner.subtitle as String?);
-
       if (banner.type == 'hype_triptych') {
-        final posters = banner.posters as List<dynamic>? ?? const [];
-        if (posters.isNotEmpty) {
-          rawImageUrl = posters.first.posterUrl as String?;
-        }
-      } else {
-        rawImageUrl = banner.imageUrl as String?;
+        return _HypeTriptychCard(banner: banner);
       }
+      return _StandardEditorialCard(banner: banner);
     }
 
-    final resolvedUrl = EventPoster.resolveUrl(rawImageUrl);
+    return _LegacyBannerImage(
+      imageUrl: item.imageUrl,
+      title: item.eventName,
+    );
+  }
+}
 
+class _StandardEditorialCard extends StatelessWidget {
+  const _StandardEditorialCard({required this.banner});
+  final dynamic banner;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolvedUrl = EventPoster.resolveUrl(banner.imageUrl as String?);
+    final badge = banner.badge as String?;
+    final title = banner.title as String? ?? '';
+    final subtitle = banner.subtitle as String?;
+    final ctaLabel = banner.ctaLabel as String?;
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppColors.cardGradient,
+        border: Border.all(color: AppColors.divider, width: 0.8),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (resolvedUrl != null)
+            Image.network(
+              resolvedUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => _solidBackground(),
+              loadingBuilder: (_, child, progress) =>
+                  progress == null ? child : _solidBackground(),
+            )
+          else
+            _solidBackground(),
+
+          // Gradasi gelap dari kiri ke kanan agar teks terbaca tajam
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Colors.black.withAlpha(225),
+                  Colors.black.withAlpha(165),
+                  Colors.black.withAlpha(70),
+                ],
+              ),
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (badge != null && badge.isNotEmpty) ...[
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withAlpha(38),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                    child: Text(
+                      badge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium.copyWith(
+                    color: Colors.white,
+                    fontSize: 15.5,
+                    height: 1.2,
+                  ),
+                ),
+                if (subtitle != null && subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption.copyWith(
+                      color: Colors.white.withAlpha(190),
+                    ),
+                  ),
+                ],
+                const Spacer(),
+                if (ctaLabel != null && ctaLabel.isNotEmpty)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            ctaLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption.copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.onPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 12,
+                          color: AppColors.onPrimary,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _solidBackground() {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: AppColors.cardGradient,
+      ),
+    );
+  }
+}
+
+class _HypeTriptychCard extends StatelessWidget {
+  const _HypeTriptychCard({required this.banner});
+  final dynamic banner;
+
+  @override
+  Widget build(BuildContext context) {
+    final rawPosters = banner.posters as List<dynamic>? ?? const [];
+    final badge = banner.badge as String?;
+    final title = banner.title as String? ?? '';
+    final subtitle = banner.subtitle as String?;
+    final ctaLabel = banner.ctaLabel as String? ?? 'Lihat Semua Event';
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppColors.cardGradient,
+        border: Border.all(color: AppColors.divider, width: 0.8),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 6,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (badge != null && badge.isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.urgent.withAlpha(42),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                        border: Border.all(
+                          color: AppColors.urgent.withAlpha(115),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Text(
+                        badge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.caption.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.urgent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.titleMedium.copyWith(
+                      color: Colors.white,
+                      fontSize: 15,
+                      height: 1.2,
+                    ),
+                  ),
+                  if (subtitle != null && subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        color: Colors.white.withAlpha(185),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          ctaLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.caption.copyWith(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 13,
+                        color: AppColors.primary,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 5,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Center(
+                child: _TriptychPosters(posters: rawPosters),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TriptychPosters extends StatelessWidget {
+  const _TriptychPosters({required this.posters});
+  final List<dynamic> posters;
+
+  @override
+  Widget build(BuildContext context) {
+    final posterList = posters.take(3).toList();
+
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (int i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: 4),
+            _SingleMiniPoster(
+              posterUrl: i < posterList.length ? posterList[i].posterUrl : null,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SingleMiniPoster extends StatelessWidget {
+  const _SingleMiniPoster({required this.posterUrl});
+  final String? posterUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolvedUrl = EventPoster.resolveUrl(posterUrl);
+
+    return Container(
+      width: 36,
+      height: 54,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(120),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+        border: Border.all(
+          color: Colors.white.withAlpha(30),
+          width: 0.8,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: resolvedUrl != null
+            ? Image.network(
+                resolvedUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _fallbackIcon(),
+                loadingBuilder: (_, child, progress) =>
+                    progress == null ? child : _skeleton(),
+              )
+            : _fallbackIcon(),
+      ),
+    );
+  }
+
+  Widget _fallbackIcon() => Container(
+        color: AppColors.surfaceHigh,
+        child: const Center(
+          child: Icon(
+            Icons.confirmation_number_outlined,
+            color: AppColors.primary,
+            size: 16,
+          ),
+        ),
+      );
+
+  Widget _skeleton() => Container(color: AppColors.surfaceHigh);
+}
+
+class _LegacyBannerImage extends StatelessWidget {
+  const _LegacyBannerImage({required this.imageUrl, required this.title});
+  final String imageUrl;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolvedUrl = EventPoster.resolveUrl(imageUrl);
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Foto full-bleed
         if (resolvedUrl != null)
           Image.network(
             resolvedUrl,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => _fallbackBackground(),
+            errorBuilder: (_, _, _) => _fallback(),
             loadingBuilder: (_, child, progress) =>
-                progress == null ? child : _fallbackBackground(),
+                progress == null ? child : _skeleton(),
           )
         else
-          _fallbackBackground(),
-
-        // Gradasi gelap lembut dari bawah ke atas agar teks terbaca tajam
+          _fallback(),
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: const [0.0, 0.45, 1.0],
               colors: [
-                Colors.black.withAlpha(25),
-                Colors.black.withAlpha(60),
-                Colors.black.withAlpha(235),
+                Colors.transparent,
+                Colors.black.withAlpha(210),
               ],
             ),
           ),
         ),
-
-        // Ikon aksi bulat di pojok kanan atas (gaya referensi)
-        Positioned(
-          top: 12,
-          right: 12,
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: Colors.black.withAlpha(115),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.north_east_rounded,
-              color: Colors.white,
-              size: 16,
-            ),
-          ),
-        ),
-
-        // Teks minimalis di pojok kiri bawah
-        Positioned(
-          left: 16,
-          right: 16,
-          bottom: 16,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (overline != null && overline.isNotEmpty) ...[
-                Text(
-                  overline,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption.copyWith(
-                    color: Colors.white.withAlpha(200),
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 4),
-              ],
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: Colors.white,
-                  fontSize: 17,
-                  height: 1.2,
-                ),
+        if (title.isNotEmpty)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 14,
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.titleMedium.copyWith(
+                color: Colors.white,
+                fontSize: 15,
               ),
-            ],
+            ),
           ),
-        ),
       ],
     );
   }
 
-  Widget _fallbackBackground() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.glowEnd,
-            AppColors.glowMid,
-            AppColors.surface,
-          ],
+  Widget _fallback() => Container(
+        decoration: const BoxDecoration(gradient: AppColors.cardGradient),
+        child: const Center(
+          child: Icon(
+            Icons.confirmation_number_outlined,
+            color: AppColors.primary,
+            size: 38,
+          ),
         ),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.confirmation_number_outlined,
-          size: 42,
-          color: AppColors.primary.withAlpha(90),
-        ),
-      ),
-    );
-  }
+      );
+
+  Widget _skeleton() => Container(color: AppColors.surfaceHigh);
 }
