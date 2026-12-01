@@ -449,13 +449,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildBanners() {
     if (_isLoadingBanners) {
       return Container(
-        height: 172,
-        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
-        decoration: BoxDecoration(
-          gradient: AppColors.cardGradient,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.divider, width: 0.8),
-        ),
+        height: 186,
+        color: AppColors.surface,
         child: const Center(
           child: SizedBox(
             width: 22,

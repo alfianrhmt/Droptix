@@ -19,9 +19,8 @@ class BannerItem {
   final dynamic appBanner;
 }
 
-/// Carousel slide editorial & promosi aplikasi Droptix di bagian atas Home.
-/// Menampilkan foto penuh dengan badge, judul, subjudul, tombol CTA,
-/// serta varian triptych poster event.
+/// Carousel banner full-bleed (edge-to-edge tanpa border) dengan tipografi
+/// editorial minimalis yang serasi dengan palet gelap Biru-Teal Droptix.
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({
     super.key,
@@ -37,7 +36,7 @@ class BannerCarousel extends StatefulWidget {
 }
 
 class _BannerCarouselState extends State<BannerCarousel> {
-  final PageController _ctrl = PageController(viewportFraction: 0.90);
+  final PageController _ctrl = PageController();
   int _page = 0;
 
   @override
@@ -51,7 +50,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     final items = widget.items.take(5).toList();
     if (items.isEmpty) {
       return const SizedBox(
-        height: 170,
+        height: 184,
         child: EmptyState(
           icon: Icons.image_not_supported_outlined,
           message: 'Tidak ada banner tersedia.',
@@ -59,46 +58,50 @@ class _BannerCarouselState extends State<BannerCarousel> {
       );
     }
 
-    return Column(
-      children: [
-        SizedBox(
-          height: 172,
-          child: PageView.builder(
+    return SizedBox(
+      height: 186,
+      child: Stack(
+        children: [
+          PageView.builder(
             controller: _ctrl,
             itemCount: items.length,
             onPageChanged: (i) => setState(() => _page = i),
             itemBuilder: (context, i) {
               final item = items[i];
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: GestureDetector(
-                  onTap: () => widget.onTap?.call(item),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                    child: _BannerCard(item: item),
-                  ),
-                ),
+              return GestureDetector(
+                onTap: () => widget.onTap?.call(item),
+                behavior: HitTestBehavior.opaque,
+                child: _BannerCard(item: item),
               );
             },
           ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(items.length, (i) {
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: _page == i ? 18 : 6,
-              height: 5,
-              decoration: BoxDecoration(
-                color: _page == i ? AppColors.primary : AppColors.chipInactive,
-                borderRadius: BorderRadius.circular(AppRadius.full),
+          // Indikator titik minimalis di kanan bawah banner
+          if (items.length > 1)
+            Positioned(
+              right: AppSpacing.screenH,
+              bottom: 14,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(items.length, (i) {
+                  final active = _page == i;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    margin: const EdgeInsets.only(left: 4),
+                    width: active ? 16 : 5,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: active
+                          ? AppColors.primary
+                          : Colors.white.withAlpha(90),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                  );
+                }),
               ),
-            );
-          }),
-        ),
-      ],
+            ),
+        ],
+      ),
     );
   }
 }
@@ -134,135 +137,116 @@ class _StandardEditorialCard extends StatelessWidget {
     final badge = banner.badge as String?;
     final title = banner.title as String? ?? '';
     final subtitle = banner.subtitle as String?;
-    final ctaLabel = banner.ctaLabel as String?;
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: AppColors.cardGradient,
-        border: Border.all(color: AppColors.divider, width: 0.8),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (resolvedUrl != null)
-            Image.network(
-              resolvedUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _solidBackground(),
-              loadingBuilder: (_, child, progress) =>
-                  progress == null ? child : _solidBackground(),
-            )
-          else
-            _solidBackground(),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (resolvedUrl != null)
+          Image.network(
+            resolvedUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => _solidBackground(),
+            loadingBuilder: (_, child, progress) =>
+                progress == null ? child : _solidBackground(),
+          )
+        else
+          _solidBackground(),
 
-          // Gradasi gelap dari kiri ke kanan agar teks terbaca tajam
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  Colors.black.withAlpha(225),
-                  Colors.black.withAlpha(165),
-                  Colors.black.withAlpha(70),
-                ],
-              ),
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (badge != null && badge.isNotEmpty) ...[
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withAlpha(38),
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                    child: Text(
-                      badge,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.caption.copyWith(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                ],
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: Colors.white,
-                    fontSize: 15.5,
-                    height: 1.2,
-                  ),
-                ),
-                if (subtitle != null && subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.caption.copyWith(
-                      color: Colors.white.withAlpha(190),
-                    ),
-                  ),
-                ],
-                const Spacer(),
-                if (ctaLabel != null && ctaLabel.isNotEmpty)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            ctaLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.caption.copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.onPrimary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 12,
-                          color: AppColors.onPrimary,
-                        ),
-                      ],
-                    ),
-                  ),
+        // Scrim halus dari bawah & kiri agar tipografi terbaca bersih tanpa kotak tombol
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: const [0.0, 0.35, 1.0],
+              colors: [
+                AppColors.bg.withAlpha(45),
+                Colors.black.withAlpha(110),
+                AppColors.bg.withAlpha(242),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              stops: const [0.0, 0.72, 1.0],
+              colors: [
+                AppColors.bg.withAlpha(165),
+                Colors.transparent,
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+
+        // Tipografi editorial minimalis di kiri bawah
+        Positioned(
+          left: AppSpacing.screenH,
+          right: 76,
+          bottom: 16,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (badge != null && badge.isNotEmpty) ...[
+                Text(
+                  badge.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.caption.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 5),
+              ],
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  height: 1.18,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              if (subtitle != null && subtitle.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.caption.copyWith(
+                    fontSize: 12,
+                    color: Colors.white.withAlpha(185),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   Widget _solidBackground() {
     return const DecoratedBox(
       decoration: BoxDecoration(
-        gradient: AppColors.cardGradient,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF132A2E),
+            AppColors.bg,
+          ],
+        ),
       ),
     );
   }
@@ -278,108 +262,92 @@ class _HypeTriptychCard extends StatelessWidget {
     final badge = banner.badge as String?;
     final title = banner.title as String? ?? '';
     final subtitle = banner.subtitle as String?;
-    final ctaLabel = banner.ctaLabel as String? ?? 'Lihat Semua Event';
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: AppColors.cardGradient,
-        border: Border.all(color: AppColors.divider, width: 0.8),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 6,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (badge != null && badge.isNotEmpty) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.urgent.withAlpha(42),
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                        border: Border.all(
-                          color: AppColors.urgent.withAlpha(115),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Text(
-                        badge,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF13292D),
+                Color(0xFF0C181C),
+                AppColors.bg,
+              ],
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(
+              flex: 6,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenH,
+                  18,
+                  10,
+                  22,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (badge != null && badge.isNotEmpty) ...[
+                      Text(
+                        badge.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.caption.copyWith(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.urgent,
+                          color: AppColors.primary,
+                          letterSpacing: 1.1,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.titleMedium.copyWith(
-                      color: Colors.white,
-                      fontSize: 15,
-                      height: 1.2,
-                    ),
-                  ),
-                  if (subtitle != null && subtitle.isNotEmpty) ...[
-                    const SizedBox(height: 3),
+                      const SizedBox(height: 5),
+                    ],
                     Text(
-                      subtitle,
-                      maxLines: 1,
+                      title,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.caption.copyWith(
-                        color: Colors.white.withAlpha(185),
+                      style: AppTextStyles.titleMedium.copyWith(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        height: 1.18,
+                        letterSpacing: -0.3,
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          ctaLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.caption.copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
-                          ),
+                    if (subtitle != null && subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.caption.copyWith(
+                          fontSize: 12,
+                          color: Colors.white.withAlpha(185),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 13,
-                        color: AppColors.primary,
                       ),
                     ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          Expanded(
-            flex: 5,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Center(
-                child: _TriptychPosters(posters: rawPosters),
+            Expanded(
+              flex: 5,
+              child: Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.screenH, bottom: 10),
+                child: Center(
+                  child: _TriptychPosters(posters: rawPosters),
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -399,7 +367,7 @@ class _TriptychPosters extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           for (int i = 0; i < 3; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
+            if (i > 0) const SizedBox(width: 6),
             _SingleMiniPoster(
               posterUrl: i < posterList.length ? posterList[i].posterUrl : null,
             ),
@@ -418,25 +386,11 @@ class _SingleMiniPoster extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolvedUrl = EventPoster.resolveUrl(posterUrl);
 
-    return Container(
-      width: 36,
-      height: 54,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(120),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-        border: Border.all(
-          color: Colors.white.withAlpha(30),
-          width: 0.8,
-        ),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: SizedBox(
+        width: 42,
+        height: 62,
         child: resolvedUrl != null
             ? Image.network(
                 resolvedUrl,
@@ -492,23 +446,26 @@ class _LegacyBannerImage extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 Colors.transparent,
-                Colors.black.withAlpha(210),
+                AppColors.bg.withAlpha(235),
               ],
             ),
           ),
         ),
         if (title.isNotEmpty)
           Positioned(
-            left: 16,
-            right: 16,
-            bottom: 14,
+            left: AppSpacing.screenH,
+            right: 76,
+            bottom: 16,
             child: Text(
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.titleMedium.copyWith(
                 color: Colors.white,
-                fontSize: 15,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                height: 1.18,
+                letterSpacing: -0.3,
               ),
             ),
           ),
