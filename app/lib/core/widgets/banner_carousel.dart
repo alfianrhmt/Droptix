@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimensions.dart';
-import '../theme/app_text_styles.dart';
 import 'empty_state.dart';
 import 'event_poster.dart';
 
@@ -19,8 +18,9 @@ class BannerItem {
   final dynamic appBanner;
 }
 
-/// Carousel banner full-bleed (edge-to-edge tanpa border) dengan tipografi
-/// editorial minimalis yang serasi dengan palet gelap Biru-Teal Droptix.
+/// Carousel banner full-width ramping (rasio ~5:2, tinggi 140px) bergaya TIX ID.
+/// Menampilkan artwork gambar utuh tanpa overlay teks Flutter agar desain grafis
+/// di dalam gambar tampil bersih, disertai indikator titik bulat di tengah bawah.
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({
     super.key,
@@ -50,7 +50,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     final items = widget.items.take(5).toList();
     if (items.isEmpty) {
       return const SizedBox(
-        height: 184,
+        height: 140,
         child: EmptyState(
           icon: Icons.image_not_supported_outlined,
           message: 'Tidak ada banner tersedia.',
@@ -59,7 +59,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     }
 
     return SizedBox(
-      height: 186,
+      height: 140,
       child: Stack(
         children: [
           PageView.builder(
@@ -68,36 +68,41 @@ class _BannerCarouselState extends State<BannerCarousel> {
             onPageChanged: (i) => setState(() => _page = i),
             itemBuilder: (context, i) {
               final item = items[i];
-              return GestureDetector(
-                onTap: () => widget.onTap?.call(item),
-                behavior: HitTestBehavior.opaque,
-                child: _BannerCard(item: item),
+              return Semantics(
+                label: item.eventName,
+                button: true,
+                child: GestureDetector(
+                  onTap: () => widget.onTap?.call(item),
+                  behavior: HitTestBehavior.opaque,
+                  child: _BannerArtwork(item: item),
+                ),
               );
             },
           ),
-          // Indikator titik minimalis di kanan bawah banner
           if (items.length > 1)
             Positioned(
-              right: AppSpacing.screenH,
-              bottom: 14,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: List.generate(items.length, (i) {
-                  final active = _page == i;
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOut,
-                    margin: const EdgeInsets.only(left: 4),
-                    width: active ? 16 : 5,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: active
-                          ? AppColors.primary
-                          : AppColors.textPrimary.withAlpha(90),
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                  );
-                }),
+              left: 0,
+              right: 0,
+              bottom: 10,
+              child: IgnorePointer(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(items.length, (i) {
+                    final active = _page == i;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3.5),
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: active
+                            ? AppColors.textPrimary
+                            : AppColors.textPrimary.withAlpha(105),
+                        shape: BoxShape.circle,
+                      ),
+                    );
+                  }),
+                ),
               ),
             ),
         ],
@@ -106,383 +111,129 @@ class _BannerCarouselState extends State<BannerCarousel> {
   }
 }
 
-class _BannerCard extends StatelessWidget {
-  const _BannerCard({required this.item});
+class _BannerArtwork extends StatelessWidget {
+  const _BannerArtwork({required this.item});
   final BannerItem item;
 
   @override
   Widget build(BuildContext context) {
     final banner = item.appBanner;
+    String? rawUrl = item.imageUrl;
+
     if (banner != null) {
-      if (banner.type == 'hype_triptych') {
-        return _HypeTriptychCard(banner: banner);
+      final bannerUrl = banner.imageUrl as String?;
+      if (bannerUrl != null && bannerUrl.isNotEmpty) {
+        rawUrl = bannerUrl;
+      } else if (banner.type == 'hype_triptych') {
+        final rawPosters = banner.posters as List<dynamic>? ?? const [];
+        return _TriptychFallbackArtwork(posters: rawPosters);
       }
-      return _StandardEditorialCard(banner: banner);
     }
 
-    return _LegacyBannerImage(
-      imageUrl: item.imageUrl,
-      title: item.eventName,
-    );
-  }
-}
+    final resolvedUrl = EventPoster.resolveUrl(rawUrl);
+    if (resolvedUrl == null) {
+      return _emptyArtwork();
+    }
 
-class _StandardEditorialCard extends StatelessWidget {
-  const _StandardEditorialCard({required this.banner});
-  final dynamic banner;
-
-  @override
-  Widget build(BuildContext context) {
-    final resolvedUrl = EventPoster.resolveUrl(banner.imageUrl as String?);
-    final badge = banner.badge as String?;
-    final title = banner.title as String? ?? '';
-    final subtitle = banner.subtitle as String?;
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (resolvedUrl != null)
-          Image.network(
-            resolvedUrl,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => _solidBackground(),
-            loadingBuilder: (_, child, progress) =>
-                progress == null ? child : _solidBackground(),
-          )
-        else
-          _solidBackground(),
-
-        // Scrim halus dari bawah & kiri agar tipografi terbaca bersih tanpa kotak tombol
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: const [0.0, 0.35, 1.0],
-              colors: [
-                AppColors.bg.withAlpha(45),
-                Colors.black.withAlpha(110),
-                AppColors.bg.withAlpha(242),
-              ],
-            ),
-          ),
-        ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              stops: const [0.0, 0.72, 1.0],
-              colors: [
-                AppColors.bg.withAlpha(165),
-                Colors.transparent,
-                Colors.transparent,
-              ],
-            ),
-          ),
-        ),
-
-        // Tipografi editorial minimalis di kiri bawah
-        Positioned(
-          left: AppSpacing.screenH,
-          right: 76,
-          bottom: 16,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (badge != null && badge.isNotEmpty) ...[
-                Text(
-                  badge.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                const SizedBox(height: 5),
-              ],
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: AppColors.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                  letterSpacing: -0.4,
-                ),
-              ),
-              if (subtitle != null && subtitle.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption.copyWith(
-                    fontSize: 12,
-                    color: AppColors.textPrimary.withAlpha(185),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
+    return Image.network(
+      resolvedUrl,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (_, _, _) => _emptyArtwork(),
+      loadingBuilder: (_, child, progress) =>
+          progress == null ? child : _emptyArtwork(),
     );
   }
 
-  Widget _solidBackground() {
+  Widget _emptyArtwork() {
     return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF132A2E),
-            AppColors.bg,
-          ],
+      decoration: BoxDecoration(gradient: AppColors.cardGradient),
+      child: Center(
+        child: Icon(
+          Icons.confirmation_number_outlined,
+          color: AppColors.primary,
+          size: 32,
         ),
       ),
     );
   }
 }
 
-class _HypeTriptychCard extends StatelessWidget {
-  const _HypeTriptychCard({required this.banner});
-  final dynamic banner;
-
-  @override
-  Widget build(BuildContext context) {
-    final rawPosters = banner.posters as List<dynamic>? ?? const [];
-    final badge = banner.badge as String?;
-    final title = banner.title as String? ?? '';
-    final subtitle = banner.subtitle as String?;
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF13292D),
-                Color(0xFF0C181C),
-                AppColors.bg,
-              ],
-            ),
-          ),
-        ),
-        Row(
-          children: [
-            Expanded(
-              flex: 6,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenH,
-                  18,
-                  10,
-                  22,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    if (badge != null && badge.isNotEmpty) ...[
-                      Text(
-                        badge.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.caption.copyWith(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                    ],
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleMedium.copyWith(
-                        color: AppColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    if (subtitle != null && subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.caption.copyWith(
-                          fontSize: 12,
-                          color: AppColors.textPrimary.withAlpha(185),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 5,
-              child: Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.screenH, bottom: 10),
-                child: Center(
-                  child: _TriptychPosters(posters: rawPosters),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _TriptychPosters extends StatelessWidget {
-  const _TriptychPosters({required this.posters});
+/// Fallback visual murni tanpa teks apabila banner tipe triptych belum memiliki
+/// gambar artwork khusus (`image_url` masih kosong).
+class _TriptychFallbackArtwork extends StatelessWidget {
+  const _TriptychFallbackArtwork({required this.posters});
   final List<dynamic> posters;
 
   @override
   Widget build(BuildContext context) {
     final posterList = posters.take(3).toList();
-
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (int i = 0; i < 3; i++) ...[
-            if (i > 0) const SizedBox(width: 6),
-            _SingleMiniPoster(
-              posterUrl: i < posterList.length ? posterList[i].posterUrl : null,
-            ),
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF143035),
+            Color(0xFF0C1A1E),
           ],
-        ],
+        ),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (int i = 0; i < 3; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                _MiniPoster(
+                  posterUrl:
+                      i < posterList.length ? posterList[i].posterUrl : null,
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _SingleMiniPoster extends StatelessWidget {
-  const _SingleMiniPoster({required this.posterUrl});
+class _MiniPoster extends StatelessWidget {
+  const _MiniPoster({required this.posterUrl});
   final String? posterUrl;
 
   @override
   Widget build(BuildContext context) {
     final resolvedUrl = EventPoster.resolveUrl(posterUrl);
-
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.xs),
       child: SizedBox(
-        width: 42,
-        height: 62,
+        width: 58,
+        height: 86,
         child: resolvedUrl != null
             ? Image.network(
                 resolvedUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _fallbackIcon(),
+                errorBuilder: (_, _, _) => _fallback(),
                 loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : _skeleton(),
+                    progress == null ? child : _fallback(),
               )
-            : _fallbackIcon(),
+            : _fallback(),
       ),
     );
   }
 
-  Widget _fallbackIcon() => Container(
+  Widget _fallback() => Container(
         color: AppColors.surfaceHigh,
         child: const Center(
           child: Icon(
             Icons.confirmation_number_outlined,
             color: AppColors.primary,
-            size: 16,
+            size: 18,
           ),
         ),
       );
-
-  Widget _skeleton() => Container(color: AppColors.surfaceHigh);
-}
-
-class _LegacyBannerImage extends StatelessWidget {
-  const _LegacyBannerImage({required this.imageUrl, required this.title});
-  final String imageUrl;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final resolvedUrl = EventPoster.resolveUrl(imageUrl);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (resolvedUrl != null)
-          Image.network(
-            resolvedUrl,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => _fallback(),
-            loadingBuilder: (_, child, progress) =>
-                progress == null ? child : _skeleton(),
-          )
-        else
-          _fallback(),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.transparent,
-                AppColors.bg.withAlpha(235),
-              ],
-            ),
-          ),
-        ),
-        if (title.isNotEmpty)
-          Positioned(
-            left: AppSpacing.screenH,
-            right: 76,
-            bottom: 16,
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.titleMedium.copyWith(
-                color: AppColors.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                height: 1.2,
-                letterSpacing: -0.4,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _fallback() => Container(
-        decoration: const BoxDecoration(gradient: AppColors.cardGradient),
-        child: const Center(
-          child: Icon(
-            Icons.confirmation_number_outlined,
-            color: AppColors.primary,
-            size: 38,
-          ),
-        ),
-      );
-
-  Widget _skeleton() => Container(color: AppColors.surfaceHigh);
 }

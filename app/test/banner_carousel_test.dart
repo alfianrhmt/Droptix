@@ -4,7 +4,9 @@ import 'package:droptix/core/widgets/banner_carousel.dart';
 import 'package:droptix/features/events/event_models.dart';
 
 void main() {
-  testWidgets('BannerCarousel menampilkan banner standard & hype triptych tanpa overflow di 360x740', (tester) async {
+  testWidgets(
+      'BannerCarousel menampilkan artwork murni tanpa overlay teks dan tanpa overflow di 360x740',
+      (tester) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -24,16 +26,19 @@ void main() {
     final hypeBanner = const AppBanner(
       id: 2,
       type: 'hype_triptych',
-      badge: '🔥 SEDANG RAMAI',
+      badge: 'SEDANG RAMAI',
       title: 'Tiket Paling Diburu Minggu Ini',
       subtitle: 'Banyak tiket baru masuk.',
       ctaLabel: 'Lihat Semua Event',
       targetType: 'search',
       targetPayload: 'trending',
       posters: [
-        BannerPosterSummary(id: 1, nama: 'Coldplay', posterUrl: 'https://example.com/coldplay.jpg'),
-        BannerPosterSummary(id: 2, nama: 'Sheila on 7', posterUrl: 'https://example.com/sheila.jpg'),
-        BannerPosterSummary(id: 3, nama: 'Pestapora', posterUrl: 'https://example.com/pestapora.jpg'),
+        BannerPosterSummary(
+            id: 1, nama: 'Coldplay', posterUrl: 'https://example.com/coldplay.jpg'),
+        BannerPosterSummary(
+            id: 2, nama: 'Sheila on 7', posterUrl: 'https://example.com/sheila.jpg'),
+        BannerPosterSummary(
+            id: 3, nama: 'Pestapora', posterUrl: 'https://example.com/pestapora.jpg'),
       ],
     ).toBannerItem();
 
@@ -51,23 +56,24 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Pastikan teks banner standard muncul (desain full-bleed tanpa tombol CTA)
-    expect(find.text('TIKET RESELL'), findsOneWidget);
-    expect(find.text('Kalah War Tiket? Cari Tiket Tangan Kedua di Sini'), findsOneWidget);
+    // Tidak ada overlay teks Flutter di atas artwork
+    expect(find.text('TIKET RESELL'), findsNothing);
+    expect(find.text('Kalah War Tiket? Cari Tiket Tangan Kedua di Sini'),
+        findsNothing);
     expect(find.text('Cari Tiket Konser'), findsNothing);
 
-    // Ketuk banner pertama
-    await tester.tap(find.text('Kalah War Tiket? Cari Tiket Tangan Kedua di Sini'));
+    // Mengetuk slide pertama memicu onTap dengan item pertama
+    await tester.tap(find.byType(BannerCarousel));
     await tester.pumpAndSettle();
     expect(tappedItem, isNotNull);
-    expect(tappedItem?.eventName, equals('Kalah War Tiket? Cari Tiket Tangan Kedua di Sini'));
+    expect(tappedItem?.eventName,
+        equals('Kalah War Tiket? Cari Tiket Tangan Kedua di Sini'));
 
-    // Geser ke banner kedua (hype triptych)
+    // Geser ke slide kedua lalu ketuk
     await tester.drag(find.byType(PageView), const Offset(-300, 0));
     await tester.pumpAndSettle();
-
-    expect(find.text('🔥 SEDANG RAMAI'), findsOneWidget);
-    expect(find.text('Tiket Paling Diburu Minggu Ini'), findsOneWidget);
-    expect(find.text('Lihat Semua Event'), findsNothing);
+    await tester.tap(find.byType(BannerCarousel));
+    await tester.pumpAndSettle();
+    expect(tappedItem?.eventName, equals('Tiket Paling Diburu Minggu Ini'));
   });
 }

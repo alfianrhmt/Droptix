@@ -441,11 +441,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Slide banner foto & promosi seputar Droptix di bagian atas Home.
+  /// Slide banner artwork bergaya TIX ID di bagian atas Home.
   Widget _buildBanners() {
     if (_isLoadingBanners) {
       return Container(
-        height: 186,
+        height: 140,
         color: AppColors.surface,
         child: const Center(
           child: SizedBox(
