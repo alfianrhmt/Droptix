@@ -59,8 +59,6 @@ class _HomeScreenState extends State<HomeScreen> {
   late final ListingRepository _listingRepo;
   late final EventRepository _eventRepo;
   late final ScrollController _scrollController;
-  late final PageController _featuredPageController;
-  int _activePopularPage = 0;
 
   String _city = 'Surabaya';
   double? _lat;
@@ -99,7 +97,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     _scrollController = ScrollController();
     _scrollController.addListener(_onScroll);
-    _featuredPageController = PageController(viewportFraction: 0.74);
   }
 
   @override
@@ -133,7 +130,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    _featuredPageController.dispose();
     super.dispose();
   }
 
@@ -667,20 +663,32 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
         if (_isLoadingPopular)
-          Container(
-            height: 256,
-            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: const Center(
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.primary,
+          SizedBox(
+            height: 282,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screenH,
+              ),
+              itemCount: 2,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (_, _) => Container(
+                width: 188,
+                height: 282,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -713,27 +721,19 @@ class _HomeScreenState extends State<HomeScreen> {
           )
         else
           SizedBox(
-            height: 262,
-            child: PageView.builder(
-              controller: _featuredPageController,
-              padEnds: false,
+            height: 282,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screenH,
+              ),
               itemCount: _popularEvents.length,
-              onPageChanged: (i) => setState(() => _activePopularPage = i),
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, index) {
-                final item = _popularEvents[index];
-                final isActive = index == _activePopularPage;
-                final isFirst = index == 0;
-                final isLast = index == _popularEvents.length - 1;
-                return AnimatedPadding(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOut,
-                  padding: EdgeInsets.only(
-                    left: isFirst ? AppSpacing.screenH : 6,
-                    right: isLast ? AppSpacing.screenH : 6,
-                    top: isActive ? 0 : 10,
-                    bottom: isActive ? 0 : 10,
-                  ),
-                  child: _buildFeaturedEventCard(item),
+                return SizedBox(
+                  width: 188,
+                  height: 282,
+                  child: _buildFeaturedEventCard(_popularEvents[index]),
                 );
               },
             ),

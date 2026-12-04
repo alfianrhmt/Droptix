@@ -30,13 +30,21 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
         child: Row(
           children: [
-            // Wordmark
-            Text(
-              'Droptix',
-              style: AppTextStyles.titleMedium.copyWith(
-                color: AppColors.primary,
-                fontSize: 18,
-                letterSpacing: -0.2,
+            // Wordmark bergaya logo brand
+            ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (bounds) => const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFE6FFFD),
+                  AppColors.primary,
+                  Color(0xFF2DD4BF),
+                ],
+              ).createShader(bounds),
+              child: Text(
+                'Droptix',
+                style: AppTextStyles.brandLogo,
               ),
             ),
             const SizedBox(width: AppSpacing.md),

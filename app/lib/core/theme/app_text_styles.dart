@@ -4,7 +4,16 @@ import 'app_colors.dart';
 
 /// Token tipografi Droptix.
 /// Font: Plus Jakarta Sans — ramping, bersih, dengan hierarki tenang.
+/// Wordmark logo menggunakan Syne ExtraBold agar tampil tegas seperti logo brand.
 abstract final class AppTextStyles {
+  static TextStyle get brandLogo => GoogleFonts.syne(
+        fontSize: 22,
+        height: 1.0,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.8,
+        color: AppColors.primary,
+      );
+
   static TextStyle get titleLarge => GoogleFonts.plusJakartaSans(
         fontSize: 20,
         height: 26 / 20,
