@@ -27,6 +27,8 @@ class _FakeAuthRepo extends AuthRepository {
       );
 }
 
+final _futureYear = DateTime.now().year + 1;
+
 class _Step1FakeEventRepo implements EventRepository {
   final List<VenueItem> venues = [
     const VenueItem(id: 10, nama: 'Stadion Gelora Bung Tomo', kota: 'Surabaya'),
@@ -43,8 +45,8 @@ class _Step1FakeEventRepo implements EventRepository {
       urutan: 1,
     ),
     venue: const VenueItem(id: 10, nama: 'Stadion Gelora Bung Tomo', kota: 'Surabaya'),
-    tanggal: DateTime(2026, 11, 28, 19, 0),
-    tanggalOpsi: const ['2026-11-28', '2026-11-29', '2026-11-30'],
+    tanggal: DateTime(_futureYear, 11, 28, 19, 0),
+    tanggalOpsi: ['$_futureYear-11-28', '$_futureYear-11-29', '$_futureYear-11-30'],
   );
 
   final hiburanEvent = const EventItem(
@@ -259,7 +261,7 @@ void main() {
     expect(find.text('Soundrenaline 2026'), findsOneWidget);
     // Verifikasi ada informasi venue dan tanggal di hasil pencarian event
     expect(find.textContaining('Stadion Gelora Bung Tomo, Surabaya'), findsOneWidget);
-    expect(find.textContaining('28 Nov 2026 - 30 Nov 2026 (3 hari)'), findsOneWidget);
+    expect(find.textContaining('28 Nov $_futureYear - 30 Nov $_futureYear (3 hari)'), findsOneWidget);
 
     await tester.tap(find.text('Soundrenaline 2026'));
     await tester.pumpAndSettle();
