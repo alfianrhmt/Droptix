@@ -29,7 +29,7 @@ class ResellTypeTiles extends StatelessWidget {
               onTap: onLimitedTap,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: _CompactResellPill(
               title: 'Last-Minute',
@@ -64,10 +64,11 @@ class _CompactResellPill extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Container(
         height: 60,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         decoration: BoxDecoration(
           color: AppColors.surfaceHigh,
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(AppRadius.full),
+          border: Border.all(color: AppColors.hairline),
         ),
         child: Row(
           children: [
@@ -78,7 +79,7 @@ class _CompactResellPill extends StatelessWidget {
                 painter: _ResellDuotonePainter(isLimited: isLimited),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -87,7 +88,6 @@ class _CompactResellPill extends StatelessWidget {
                   Text(
                     title,
                     style: AppTextStyles.label.copyWith(
-                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                       height: 1.15,
@@ -99,7 +99,6 @@ class _CompactResellPill extends StatelessWidget {
                   Text(
                     subtitle,
                     style: AppTextStyles.caption.copyWith(
-                      fontSize: 11,
                       color: AppColors.textSecondary,
                       height: 1.15,
                     ),

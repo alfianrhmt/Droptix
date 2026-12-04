@@ -1,4 +1,4 @@
-/// Token jarak (kelipatan 4) dan radius.
+/// Token jarak (grid 8pt dengan setengah langkah 4pt) dan radius.
 abstract final class AppSpacing {
   static const double xs = 4;
   static const double sm = 8;
@@ -7,16 +7,23 @@ abstract final class AppSpacing {
   static const double xl = 24;
   static const double xxl = 32;
 
+  /// Jarak antar section besar di halaman.
+  static const double section = 32;
+
   /// Padding horizontal layar.
-  static const double screenH = 16;
+  static const double screenH = 20;
 }
 
-/// Token radius sudut.
+/// Token radius sudut. Aturan konsentris: radius dalam = radius luar - padding.
+/// Kartu 20 dengan padding 8 menghasilkan thumbnail 12.
 abstract final class AppRadius {
-  /// Elemen kecil (mis. badge).
+  /// Elemen sangat kecil (mis. badge, poster mini).
+  static const double xs = 8;
+
+  /// Elemen kecil dan thumbnail di dalam kartu.
   static const double sm = 12;
 
-  /// Input, thumbnail, tombol ikon.
+  /// Input, tombol ikon.
   static const double md = 16;
 
   /// Poster, banner, kartu besar.

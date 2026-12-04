@@ -76,7 +76,7 @@ class CategoryRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
         itemCount: categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 14),
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
         itemBuilder: (context, index) {
           final cat = categories[index];
           return _CategoryCircleTile(
@@ -112,16 +112,17 @@ class _CategoryCircleTile extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 66,
+        width: 68,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 60,
               height: 60,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceHigh,
                 shape: BoxShape.circle,
+                border: Border.all(color: AppColors.hairline),
               ),
               child: Center(
                 child: SizedBox(
@@ -137,9 +138,8 @@ class _CategoryCircleTile extends StatelessWidget {
             Text(
               category.label,
               style: AppTextStyles.caption.copyWith(
-                color: AppColors.textPrimary.withAlpha(220),
+                color: AppColors.textPrimary.withAlpha(225),
                 fontWeight: FontWeight.w500,
-                fontSize: 12,
               ),
               textAlign: TextAlign.center,
               maxLines: 1,

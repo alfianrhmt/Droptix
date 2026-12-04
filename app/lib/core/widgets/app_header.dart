@@ -4,7 +4,8 @@ import '../theme/app_dimensions.dart';
 import '../theme/app_text_styles.dart';
 import 'badges.dart';
 
-/// Header statis — wordmark "Droptix" di kiri, pil lokasi & tombol notifikasi di kanan.
+/// Header statis: wordmark "Droptix" di kiri, pil lokasi & tombol notifikasi di kanan.
+/// Semua target interaktif memiliki area sentuh minimal 48x48.
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   const AppHeader({
     super.key,
@@ -24,10 +25,16 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tombol lonceng 48px berisi ikon 24px: kurangi 12px di kanan agar ikon
+    // tetap sejajar dengan margin konten.
+    final rightPad = onNotificationTap != null
+        ? AppSpacing.screenH - AppSpacing.md
+        : AppSpacing.screenH;
+
     return SizedBox(
       height: preferredSize.height,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
+        padding: EdgeInsets.only(left: AppSpacing.screenH, right: rightPad),
         child: Row(
           children: [
             // Wordmark bergaya logo brand
@@ -48,55 +55,59 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
-            // Pil lokasi ramping
+            // Pil lokasi: visual 40px, area sentuh 48px
             Expanded(
               child: Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
                   onTap: onLocationTap,
                   behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    height: 34,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      gradient: AppColors.cardGradient,
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                      border: Border.all(color: AppColors.divider, width: 0.8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.location_on_rounded,
-                            color: AppColors.primary, size: 14),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            city,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.caption.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
+                  child: SizedBox(
+                    height: AppTouchTarget.min,
+                    child: Center(
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          gradient: AppColors.cardGradient,
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                          border: Border.all(color: AppColors.hairline),
                         ),
-                        const SizedBox(width: 2),
-                        const Icon(Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.textSecondary, size: 15),
-                      ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.location_on_rounded,
+                                color: AppColors.primary, size: 16),
+                            const SizedBox(width: AppSpacing.xs),
+                            Flexible(
+                              child: Text(
+                                city,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            const Icon(Icons.keyboard_arrow_down_rounded,
+                                color: AppColors.textSecondary, size: 16),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-            if (onNotificationTap != null) ...[
-              const SizedBox(width: AppSpacing.sm),
+            if (onNotificationTap != null)
               GestureDetector(
                 onTap: onNotificationTap,
                 behavior: HitTestBehavior.opaque,
                 child: SizedBox(
-                  width: 36,
-                  height: 36,
+                  width: AppTouchTarget.min,
+                  height: AppTouchTarget.min,
                   child: Center(
                     child: Stack(
                       clipBehavior: Clip.none,
@@ -104,7 +115,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                         const Icon(
                           Icons.notifications_none_rounded,
                           color: AppColors.textPrimary,
-                          size: 23,
+                          size: 24,
                         ),
                         if (unreadNotificationsCount > 0)
                           Positioned(
@@ -117,11 +128,9 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
               ),
-            ],
           ],
         ),
       ),
     );
   }
 }
-

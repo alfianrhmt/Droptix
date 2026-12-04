@@ -31,9 +31,9 @@ abstract final class AppColors {
   static const Color outlineTeal = Color(0xFF649F99);
   static const Color iconButtonFill = Color(0xFF111D1C);
 
-  // Teks
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFF919E9F);
+  // Teks (off-white lembut agar tidak silau di atas background gelap pekat)
+  static const Color textPrimary = Color(0xFFEEF3F3);
+  static const Color textSecondary = Color(0xFFA3B0B1);
 
   // Status
   static const Color urgent = Color(0xFFEC626F);
@@ -41,4 +41,7 @@ abstract final class AppColors {
 
   // Divider / border halus
   static const Color divider = Color(0x1FFFFFFF);
+
+  /// Hairline 1px untuk tepi kartu dan kontrol (putih 8%).
+  static const Color hairline = Color(0x14FFFFFF);
 }

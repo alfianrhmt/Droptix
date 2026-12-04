@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimensions.dart';
+import '../theme/app_elevation.dart';
 import '../theme/app_text_styles.dart';
 import 'badges.dart';
 import 'event_poster.dart';
@@ -630,6 +631,7 @@ class DroptixBottomNav extends StatelessWidget {
               color: AppColors.primary.withAlpha(32),
               width: 1,
             ),
+            boxShadow: AppElevation.floating,
           ),
           child: Row(
             children: List.generate(_items.length, (i) {
@@ -638,7 +640,6 @@ class DroptixBottomNav extends StatelessWidget {
               final isCenter = i == 2;
               final iconData = isSelected ? item.activeIcon : item.icon;
               final labelStyle = AppTextStyles.caption.copyWith(
-                fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: isSelected
                     ? AppColors.primary

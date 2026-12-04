@@ -93,7 +93,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     decoration: BoxDecoration(
                       color: active
                           ? AppColors.primary
-                          : Colors.white.withAlpha(90),
+                          : AppColors.textPrimary.withAlpha(90),
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                   );
@@ -197,10 +197,10 @@ class _StandardEditorialCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption.copyWith(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
-                    letterSpacing: 1.1,
+                    letterSpacing: 0.8,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -210,11 +210,11 @@ class _StandardEditorialCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.titleMedium.copyWith(
-                  color: Colors.white,
-                  fontSize: 18,
+                  color: AppColors.textPrimary,
+                  fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  height: 1.18,
-                  letterSpacing: -0.3,
+                  height: 1.2,
+                  letterSpacing: -0.4,
                 ),
               ),
               if (subtitle != null && subtitle.isNotEmpty) ...[
@@ -225,7 +225,7 @@ class _StandardEditorialCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption.copyWith(
                     fontSize: 12,
-                    color: Colors.white.withAlpha(185),
+                    color: AppColors.textPrimary.withAlpha(185),
                   ),
                 ),
               ],
@@ -300,10 +300,10 @@ class _HypeTriptychCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.caption.copyWith(
-                          fontSize: 10,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.primary,
-                          letterSpacing: 1.1,
+                          letterSpacing: 0.8,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -313,10 +313,10 @@ class _HypeTriptychCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.titleMedium.copyWith(
-                        color: Colors.white,
-                        fontSize: 17,
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        height: 1.18,
+                        height: 1.2,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -328,7 +328,7 @@ class _HypeTriptychCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.caption.copyWith(
                           fontSize: 12,
-                          color: Colors.white.withAlpha(185),
+                          color: AppColors.textPrimary.withAlpha(185),
                         ),
                       ),
                     ],
@@ -387,7 +387,7 @@ class _SingleMiniPoster extends StatelessWidget {
     final resolvedUrl = EventPoster.resolveUrl(posterUrl);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.xs),
       child: SizedBox(
         width: 42,
         height: 62,
@@ -461,11 +461,11 @@ class _LegacyBannerImage extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.titleMedium.copyWith(
-                color: Colors.white,
-                fontSize: 18,
+                color: AppColors.textPrimary,
+                fontSize: 20,
                 fontWeight: FontWeight.w700,
-                height: 1.18,
-                letterSpacing: -0.3,
+                height: 1.2,
+                letterSpacing: -0.4,
               ),
             ),
           ),

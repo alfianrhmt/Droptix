@@ -410,25 +410,25 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: () => _openSearch(),
         behavior: HitTestBehavior.opaque,
         child: Container(
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          height: AppTouchTarget.min,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           decoration: BoxDecoration(
             gradient: AppColors.cardGradient,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.divider, width: 0.8),
+            borderRadius: BorderRadius.circular(AppRadius.full),
+            border: Border.all(color: AppColors.hairline),
           ),
           child: Row(
             children: [
               const Icon(
                 Icons.search_rounded,
                 color: AppColors.textSecondary,
-                size: 19,
+                size: 20,
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'Cari acara, artis, bioskop…',
-                  style: AppTextStyles.bodySmall
+                  style: AppTextStyles.body
                       .copyWith(color: AppColors.textSecondary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -528,80 +528,34 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Kartu ringkas "Segera Berakhir" di atas (gaya "Upcoming Events" di referensi).
-  /// Hanya tampil bila ada tiket dalam 24 jam, sehingga layar tetap bersih.
-  Widget _buildUpcomingCompactCard() {
+  /// Section "Segera Berakhir": tiket yang acaranya dimulai dalam 24 jam.
+  /// Hanya tampil bila ada datanya. Memakai kartu tiket yang sama dengan
+  /// "Tiket Terbaru" agar keduanya terbaca sebagai satu keluarga komponen.
+  Widget _buildEndingSoonSection() {
     if (_isLoadingEndingSoon || _endingSoonListings.isEmpty) {
       return const SizedBox.shrink();
     }
-    final first = _endingSoonListings.first;
-    final resolvedPoster = EventPoster.resolveUrl(first.event.posterUrl);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenH,
-        AppSpacing.md,
-        AppSpacing.screenH,
-        0,
-      ),
-      child: GestureDetector(
-        onTap: () => _openSearch(sort: 'segera'),
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            gradient: AppColors.cardGradient,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: AppColors.divider, width: 0.8),
-          ),
-          child: Row(
+    final items = _endingSoonListings.take(2).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 20),
+        SectionHeader(
+          title: 'Segera Berakhir',
+          onSeeAll: () => _openSearch(sort: 'segera'),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
+          child: Column(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: SizedBox(
-                  width: 60,
-                  height: 46,
-                  child: resolvedPoster != null
-                      ? Image.network(
-                          resolvedPoster,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _miniFallback(),
-                        )
-                      : _miniFallback(),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Segera Berakhir',
-                      style: AppTextStyles.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${first.event.nama} · ${_formatPrice(first.harga)}',
-                      style: AppTextStyles.caption
-                          .copyWith(color: AppColors.textSecondary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: AppColors.textSecondary,
-              ),
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.md),
+                _buildRecentTicketCard(items[i]),
+              ],
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 
@@ -661,7 +615,6 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Acara Populer',
           onSeeAll: () => _openSearch(),
         ),
-        const SizedBox(height: AppSpacing.md),
         if (_isLoadingPopular)
           SizedBox(
             height: 282,
@@ -678,7 +631,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 282,
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: const Center(
                   child: SizedBox(
@@ -721,19 +674,29 @@ class _HomeScreenState extends State<HomeScreen> {
           )
         else
           SizedBox(
-            height: 282,
+            height: 302,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenH,
+              // Ruang atas/bawah agar bayangan poster tidak terpotong.
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenH,
+                AppSpacing.xs,
+                AppSpacing.screenH,
+                16,
               ),
               itemCount: _popularEvents.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
               itemBuilder: (context, index) {
                 return SizedBox(
                   width: 188,
                   height: 282,
-                  child: _buildFeaturedEventCard(_popularEvents[index]),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      boxShadow: AppElevation.floating,
+                    ),
+                    child: _buildFeaturedEventCard(_popularEvents[index]),
+                  ),
                 );
               },
             ),
@@ -757,7 +720,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: () => _openEventDetail(event),
       behavior: HitTestBehavior.opaque,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -778,11 +741,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   end: Alignment.bottomCenter,
                   stops: const [0.0, 0.45, 1.0],
                   colors: [
-                    Colors.black.withAlpha(20),
-                    Colors.black.withAlpha(65),
-                    Colors.black.withAlpha(235),
+                    AppColors.bg.withAlpha(20),
+                    AppColors.bg.withAlpha(70),
+                    AppColors.bg.withAlpha(240),
                   ],
                 ),
+              ),
+            ),
+
+            // Hairline tipis di tepi poster
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.hairline),
               ),
             ),
 
@@ -792,9 +763,9 @@ class _HomeScreenState extends State<HomeScreen> {
               right: 12,
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.black.withAlpha(135),
+                  color: AppColors.bg.withAlpha(165),
                   borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
                 child: Text(
@@ -802,7 +773,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: AppTextStyles.caption.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 11,
                   ),
                 ),
               ),
@@ -820,19 +790,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     overline,
                     style: AppTextStyles.caption.copyWith(
-                      color: Colors.white.withAlpha(200),
+                      color: AppColors.textPrimary.withAlpha(210),
                       fontWeight: FontWeight.w500,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     event.nama,
                     style: AppTextStyles.titleMedium.copyWith(
-                      color: Colors.white,
-                      fontSize: 17,
-                      height: 1.2,
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -855,7 +825,6 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Tiket Terbaru',
           onSeeAll: () => _openSearch(sort: 'terbaru'),
         ),
-        const SizedBox(height: AppSpacing.md),
         if (_isLoadingRecentInitial)
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
@@ -894,7 +863,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding:
                 const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
             itemCount: _recentListings.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
               final item = _recentListings[index];
               return _buildRecentTicketCard(item);
@@ -924,19 +893,20 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: () => _handleListingTap(item),
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.fromLTRB(8, 8, AppSpacing.lg, 8),
         decoration: BoxDecoration(
           gradient: AppColors.cardGradient,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.divider, width: 0.8),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: AppColors.hairline),
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              // Konsentris: 20 (kartu) - 8 (padding) = 12
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: SizedBox(
-                width: 58,
-                height: 58,
+                width: 64,
+                height: 64,
                 child: resolvedPoster != null
                     ? Image.network(
                         resolvedPoster,
@@ -969,14 +939,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     children: [
                       Flexible(
-                        child: CountdownBadge(eventDate: item.waktuAcara),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${item.jumlahTersedia} tiket',
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w500,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: CountdownBadge(eventDate: item.waktuAcara),
                         ),
                       ),
                     ],
@@ -985,9 +951,25 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Text(
-              _formatPrice(item.harga),
-              style: AppTextStyles.label.copyWith(color: AppColors.primary),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  _formatPrice(item.harga),
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${item.jumlahTersedia} tiket',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -1075,21 +1057,20 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 const SizedBox(height: AppSpacing.xs),
                 _buildSearchBar(),
-                const SizedBox(height: AppSpacing.md),
-                _buildBanners(),
                 const SizedBox(height: AppSpacing.lg),
+                _buildBanners(),
+                const SizedBox(height: 20),
                 SectionHeader(
                   title: 'Kategori',
                   onSeeAll: () => _openSearch(),
                 ),
-                const SizedBox(height: AppSpacing.md),
                 _buildResellTypeTiles(),
                 const SizedBox(height: AppSpacing.md),
                 _buildQuickFilterBar(),
-                _buildUpcomingCompactCard(),
-                const SizedBox(height: AppSpacing.xl),
+                _buildEndingSoonSection(),
+                const SizedBox(height: 20),
                 _buildPopularEventsSection(),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.xs),
                 _buildRecentSection(),
               ],
             ),

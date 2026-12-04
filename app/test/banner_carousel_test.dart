@@ -51,13 +51,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Pastikan teks banner standard muncul
+    // Pastikan teks banner standard muncul (desain full-bleed tanpa tombol CTA)
     expect(find.text('TIKET RESELL'), findsOneWidget);
     expect(find.text('Kalah War Tiket? Cari Tiket Tangan Kedua di Sini'), findsOneWidget);
-    expect(find.text('Cari Tiket Konser'), findsOneWidget);
+    expect(find.text('Cari Tiket Konser'), findsNothing);
 
     // Ketuk banner pertama
-    await tester.tap(find.text('Cari Tiket Konser'));
+    await tester.tap(find.text('Kalah War Tiket? Cari Tiket Tangan Kedua di Sini'));
     await tester.pumpAndSettle();
     expect(tappedItem, isNotNull);
     expect(tappedItem?.eventName, equals('Kalah War Tiket? Cari Tiket Tangan Kedua di Sini'));
@@ -68,6 +68,6 @@ void main() {
 
     expect(find.text('🔥 SEDANG RAMAI'), findsOneWidget);
     expect(find.text('Tiket Paling Diburu Minggu Ini'), findsOneWidget);
-    expect(find.text('Lihat Semua Event'), findsOneWidget);
+    expect(find.text('Lihat Semua Event'), findsNothing);
   });
 }

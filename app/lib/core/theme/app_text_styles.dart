@@ -7,7 +7,7 @@ import 'app_colors.dart';
 /// Wordmark logo menggunakan Syne ExtraBold agar tampil tegas seperti logo brand.
 abstract final class AppTextStyles {
   static TextStyle get brandLogo => GoogleFonts.syne(
-        fontSize: 22,
+        fontSize: 24,
         height: 1.0,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.8,
@@ -45,16 +45,16 @@ abstract final class AppTextStyles {
       );
 
   static TextStyle get label => GoogleFonts.plusJakartaSans(
-        fontSize: 13.5,
-        height: 19 / 13.5,
+        fontSize: 14,
+        height: 20 / 14,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.1,
         color: AppColors.textPrimary,
       );
 
   static TextStyle get caption => GoogleFonts.plusJakartaSans(
-        fontSize: 11.5,
-        height: 16 / 11.5,
+        fontSize: 12,
+        height: 16 / 12,
         fontWeight: FontWeight.w400,
         color: AppColors.textPrimary,
       );
