@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Droptix Admin — Panel Moderasi & Konten</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/admin/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <main id="login-view" class="login-shell">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="brand-lockup">
+        <span class="brand-wordmark">Droptix</span>
+        <span class="brand-pill">ADMIN</span>
+      </div>
+      <h1 id="login-title" class="login-title">Masuk ke Panel Admin</h1>
+      <p class="login-subtitle">Kelola laporan, banner Home, event, listing, dan pengguna Droptix.</p>
+
+      <form id="login-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="login-email">Email atau Username</label>
+          <input
+            id="login-email"
+            name="email"
+            type="text"
+            autocomplete="username"
+            placeholder="admin@droptix.id"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Masukkan password admin"
+            required
+          />
+        </div>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button id="login-submit" type="submit" class="btn btn-primary btn-full">
+          Masuk Dashboard
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- DASHBOARD SHELL -->
+  <div id="dashboard-view" class="app-shell" hidden>
+    <aside class="sidebar" aria-label="Navigasi Admin">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <span class="brand-wordmark">Droptix</span>
+          <span class="brand-pill">ADMIN</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-tab="overview">
+          <span class="nav-label">Ringkasan</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="reports">
+          <span class="nav-label">Moderasi Laporan</span>
+          <span id="nav-reports-badge" class="nav-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="banners">
+          <span class="nav-label">Banner Home</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="listings">
+          <span class="nav-label">Listing Tiket</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="events">
+          <span class="nav-label">Acara / Event</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="users">
+          <span class="nav-label">Pengguna</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div id="admin-avatar" class="avatar">A</div>
+          <div class="admin-meta">
+            <div id="admin-name" class="admin-name">Admin Droptix</div>
+            <div id="admin-email" class="admin-email">admin@droptix.id</div>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" class="btn btn-ghost btn-sm btn-full">
+          Keluar
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title" class="page-title">Ringkasan</h1>
+          <p id="page-subtitle" class="page-subtitle">Pantau kondisi platform Droptix secara real-time.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="refresh-btn" type="button" class="btn btn-ghost btn-sm">
+            Muat Ulang
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel">
+        <div id="kpi-grid" class="kpi-grid"></div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Laporan Terbaru</h2>
+              <button type="button" class="link-btn" data-jump="reports">Lihat semua</button>
+            </div>
+            <div id="overview-reports" class="compact-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Listing Terbaru</h2>
+              <button type="button" class="link-btn" data-jump="listings">Lihat semua</button>
+            </div>
+            <div id="overview-listings" class="compact-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: REPORTS -->
+      <section id="tab-reports" class="tab-panel" hidden>
+        <div class="toolbar">
+          <div class="filter-pills" id="report-filters">
+            <button type="button" class="pill active" data-status="all">Semua</button>
+            <button type="button" class="pill" data-status="baru">Baru</button>
+            <button type="button" class="pill" data-status="ditinjau">Ditinjau</button>
+            <button type="button" class="pill" data-status="selesai">Selesai</button>
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Target</th>
+                  <th>Alasan &amp; Keterangan</th>
+                  <th>Pelapor</th>
+                  <th>Status</th>
+                  <th>Aksi Moderasi</th>
+                </tr>
+              </thead>
+              <tbody id="reports-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: BANNERS -->
+      <section id="tab-banners" class="tab-panel" hidden>
+        <div class="toolbar">
+          <p class="toolbar-hint">
+            Ukuran gambar ideal <strong>1500 × 600 px (rasio 5:2)</strong> agar tampil tajam tanpa terpotong di Home.
+          </p>
+          <button id="add-banner-btn" type="button" class="btn btn-primary btn-sm">
+            + Tambah Banner
+          </button>
+        </div>
+        <div id="banners-grid" class="banners-grid"></div>
+      </section>
+
+      <!-- TAB: LISTINGS -->
+      <section id="tab-listings" class="tab-panel" hidden>
+        <div class="toolbar">
+          <input
+            id="listings-search"
+            type="search"
+            class="search-input"
+            placeholder="Cari event, penjual, atau kota…"
+          />
+          <div class="filter-pills" id="listing-filters">
+            <button type="button" class="pill active" data-status="all">Semua</button>
+            <button type="button" class="pill" data-status="active">Tampil</button>
+            <button type="button" class="pill" data-status="hidden">Disembunyikan</button>
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Event &amp; Kota</th>
+                  <th>Penjual</th>
+                  <th>Harga &amp; Stok</th>
+                  <th>Jenis</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="listings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: EVENTS -->
+      <section id="tab-events" class="tab-panel" hidden>
+        <div class="toolbar">
+          <input
+            id="events-search"
+            type="search"
+            class="search-input"
+            placeholder="Cari nama event…"
+          />
+          <div class="filter-pills" id="event-filters">
+            <button type="button" class="pill active" data-status="all">Semua</button>
+            <button type="button" class="pill" data-status="visible">Tampil</button>
+            <button type="button" class="pill" data-status="hidden">Disembunyikan</button>
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Kategori</th>
+                  <th>Venue &amp; Kota</th>
+                  <th>Listing Aktif</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="events-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: USERS -->
+      <section id="tab-users" class="tab-panel" hidden>
+        <div class="toolbar">
+          <input
+            id="users-search"
+            type="search"
+            class="search-input"
+            placeholder="Cari nama, username, atau email…"
+          />
+          <div class="filter-pills" id="user-filters">
+            <button type="button" class="pill active" data-status="all">Semua</button>
+            <button type="button" class="pill" data-status="active">Aktif</button>
+            <button type="button" class="pill" data-status="banned">Dibekukan</button>
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pengguna</th>
+                  <th>Email</th>
+                  <th>Kota</th>
+                  <th>Role</th>
+                  <th>Listing</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT BANNER -->
+  <dialog id="banner-dialog" class="modal-dialog">
+    <form id="banner-form" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="banner-modal-title">Tambah Banner Home</h2>
+        <button id="banner-modal-close" type="button" class="icon-close" aria-label="Tutup">&times;</button>
+      </div>
+
+      <input type="hidden" id="banner-id" />
+
+      <div class="banner-upload-preview" id="banner-preview-box">
+        <span class="preview-placeholder">Pratinjau Banner 5:2 (1500 × 600 px)</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field field-full">
+          <label for="banner-file">Upload Gambar Banner (JPG/PNG/WebP, maks 2 MB)</label>
+          <div class="upload-row">
+            <input id="banner-file" type="file" accept="image/jpeg,image/png,image/webp" />
+            <button id="banner-upload-btn" type="button" class="btn btn-ghost btn-sm">
+              Upload Gambar
+            </button>
+          </div>
+        </div>
+
+        <div class="field field-full">
+          <label for="banner-image-url">URL Gambar Banner</label>
+          <input id="banner-image-url" type="text" placeholder="/uploads/... atau https://..." />
+        </div>
+
+        <div class="field field-full">
+          <label for="banner-title">Judul Internal / Label Aksesibilitas</label>
+          <input id="banner-title" type="text" required placeholder="Contoh: Promo Konser Akhir Pekan" />
+        </div>
+
+        <div class="field">
+          <label for="banner-target-type">Tujuan Klik (Target)</label>
+          <select id="banner-target-type">
+            <option value="category">Kategori</option>
+            <option value="filter">Jenis Resell (Limited / Last-Minute)</option>
+            <option value="search">Pencarian / Trending</option>
+            <option value="sell">Halaman Jual Tiket</option>
+            <option value="event">Detail Event (ID)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="banner-target-payload">Payload Target</label>
+          <input
+            id="banner-target-payload"
+            type="text"
+            placeholder="konser-festival / last_minute / trending"
+          />
+        </div>
+
+        <div class="field">
+          <label for="banner-urutan">Urutan Slide</label>
+          <input id="banner-urutan" type="number" min="0" value="1" />
+        </div>
+
+        <div class="field checkbox-field">
+          <label class="checkbox-label">
+            <input id="banner-active" type="checkbox" checked />
+            <span>Tampilkan aktif di Home</span>
+          </label>
+        </div>
+      </div>
+
+      <p id="banner-form-error" class="form-error" role="alert" hidden></p>
+
+      <div class="modal-footer">
+        <button id="banner-cancel-btn" type="button" class="btn btn-ghost btn-sm">Batal</button>
+        <button id="banner-save-btn" type="submit" class="btn btn-primary btn-sm">Simpan Banner</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/admin/app.js"></script>
+</body>
+</html>

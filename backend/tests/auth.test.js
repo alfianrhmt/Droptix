@@ -125,6 +125,7 @@ describe('Auth, /me, validasi, format error & rate limit (T1.3 & T1.5)', () => {
       no_wa: '6281234567890',
       kota: 'Surabaya',
       foto_url: null,
+      role: 'user',
     });
 
     const dup = await request(app).post('/api/v1/auth/register').send({

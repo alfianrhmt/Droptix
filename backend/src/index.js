@@ -21,9 +21,11 @@ const { createReportsRouter } = require('./routes/reports');
 const { createUsersRouter } = require('./routes/users');
 const { createBannersRouter } = require('./routes/banners');
 const { createNotificationsRouter } = require('./routes/notifications');
+const { createAdminRouter } = require('./routes/admin');
 const { initSocketIO } = require('./realtime');
 
 const DEFAULT_UPLOADS_DIR = path.resolve(__dirname, '../uploads');
+const DEFAULT_ADMIN_DIR = path.resolve(__dirname, '../admin');
 
 function createApp({
   db = defaultPool,
@@ -46,6 +48,7 @@ function createApp({
   app.use(cors());
   app.use(express.json());
   app.use('/uploads', express.static(uploadsDir));
+  app.use('/admin', express.static(DEFAULT_ADMIN_DIR));
   if (useRateLimit) {
     app.use('/api/v1', generalLimiter);
   }
@@ -82,6 +85,7 @@ function createApp({
   app.use('/api/v1/users', createUsersRouter(db, requireAuth));
   app.use('/api/v1/banners', createBannersRouter(db));
   app.use('/api/v1/notifications', createNotificationsRouter(db, requireAuth));
+  app.use('/api/v1/admin', createAdminRouter(db, requireAuth));
 
   // 404 fallback seragam
   app.use((_req, _res, next) => {

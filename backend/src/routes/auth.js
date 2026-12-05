@@ -112,13 +112,14 @@ function createAuthRouter(db) {
         const { rows } = await db.query(
           `INSERT INTO users (nama, email, password_hash, no_wa, kota, setuju_syarat_at, username)
            VALUES ($1, $2, $3, $4, $5, now(), $6)
-           RETURNING id, username, nama, email, no_wa, kota, foto_url`,
+           RETURNING id, username, nama, email, no_wa, kota, foto_url, role`,
           [nama, email, passwordHash, normalizedWa, kota || null, effectiveUsername]
         );
 
         const user = {
           ...rows[0],
           foto_url: rows[0].foto_url || null,
+          role: rows[0].role || 'user',
         };
         const token = signToken(user);
         return res.status(201).json({ data: { token, user } });
@@ -132,7 +133,7 @@ function createAuthRouter(db) {
     try {
       const { email: identifier, password } = req.body;
       const { rows } = await db.query(
-        `SELECT id, username, nama, email, password_hash, no_wa, kota, foto_url, banned_at
+        `SELECT id, username, nama, email, password_hash, no_wa, kota, foto_url, role, banned_at
          FROM users
          WHERE email = $1 OR LOWER(username) = $1
          LIMIT 1`,
@@ -161,6 +162,7 @@ function createAuthRouter(db) {
         no_wa: row.no_wa,
         kota: row.kota,
         foto_url: row.foto_url || null,
+        role: row.role || 'user',
       };
       const token = signToken(user);
       return res.status(200).json({ data: { token, user } });

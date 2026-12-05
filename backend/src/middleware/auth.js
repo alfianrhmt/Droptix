@@ -49,7 +49,7 @@ function createRequireAuth(db) {
       }
 
       const { rows } = await db.query(
-        `SELECT id, username, nama, email, no_wa, kota, foto_url, banned_at, created_at
+        `SELECT id, username, nama, email, no_wa, kota, foto_url, role, banned_at, created_at
          FROM users
          WHERE id = $1
          LIMIT 1`,
@@ -73,6 +73,7 @@ function createRequireAuth(db) {
         no_wa: user.no_wa,
         kota: user.kota,
         foto_url: user.foto_url || null,
+        role: user.role || 'user',
         created_at: user.created_at,
       };
       return next();
@@ -110,7 +111,7 @@ function createOptionalAuth(db) {
       }
 
       const { rows } = await db.query(
-        `SELECT id, username, nama, email, no_wa, kota, foto_url, banned_at, created_at
+        `SELECT id, username, nama, email, no_wa, kota, foto_url, role, banned_at, created_at
          FROM users
          WHERE id = $1
          LIMIT 1`,
@@ -131,6 +132,7 @@ function createOptionalAuth(db) {
         no_wa: user.no_wa,
         kota: user.kota,
         foto_url: user.foto_url || null,
+        role: user.role || 'user',
         created_at: user.created_at,
       };
       return next();
@@ -140,11 +142,22 @@ function createOptionalAuth(db) {
   };
 }
 
+/**
+ * Middleware otorisasi khusus admin (harus dipasang setelah requireAuth).
+ */
+function requireAdmin(req, _res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return next(Errors.forbidden('Akses khusus admin.'));
+  }
+  return next();
+}
+
 module.exports = {
   signToken,
   verifyToken,
   createRequireAuth,
   createOptionalAuth,
+  requireAdmin,
   getJwtSecret,
 };
 
