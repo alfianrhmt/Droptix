@@ -149,7 +149,7 @@ class _AppShellState extends State<AppShell> {
 
     return AppBackground(
       child: Scaffold(
-        extendBody: true,
+        extendBody: false,
         backgroundColor: Colors.transparent,
         body: body,
         bottomNavigationBar: ValueListenableBuilder<int>(

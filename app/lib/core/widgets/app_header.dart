@@ -13,12 +13,14 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     this.onLocationTap,
     this.onNotificationTap,
     this.unreadNotificationsCount = 0,
+    this.isScrolled = false,
   });
 
   final String city;
   final VoidCallback? onLocationTap;
   final VoidCallback? onNotificationTap;
   final int unreadNotificationsCount;
+  final bool isScrolled;
 
   @override
   Size get preferredSize => const Size.fromHeight(56);
@@ -31,11 +33,27 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
         ? AppSpacing.screenH - AppSpacing.md
         : AppSpacing.screenH;
 
-    return SizedBox(
-      height: preferredSize.height,
-      child: Padding(
-        padding: EdgeInsets.only(left: AppSpacing.screenH, right: rightPad),
-        child: Row(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: isScrolled
+            ? AppColors.bg.withAlpha(242)
+            : Colors.transparent,
+        border: Border(
+          bottom: BorderSide(
+            color: isScrolled ? AppColors.hairline : Colors.transparent,
+            width: 1,
+          ),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: preferredSize.height,
+          child: Padding(
+            padding: EdgeInsets.only(left: AppSpacing.screenH, right: rightPad),
+            child: Row(
           children: [
             // Wordmark bergaya logo brand
             ShaderMask(
@@ -131,6 +149,8 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
           ],
         ),
       ),
+    ),
+    ),
     );
   }
 }

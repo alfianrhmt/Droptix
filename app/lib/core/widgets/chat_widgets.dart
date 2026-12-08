@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimensions.dart';
-import '../theme/app_elevation.dart';
 import '../theme/app_text_styles.dart';
 import 'badges.dart';
 import 'event_poster.dart';
@@ -574,157 +573,227 @@ class DroptixBottomNav extends StatelessWidget {
     (
       label: 'Home',
       icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
-      size: 21.0,
+      activeIcon: Icons.home_outlined,
+      size: 23.0,
     ),
     (
       label: 'Saved',
       icon: Icons.bookmark_outline_rounded,
-      activeIcon: Icons.bookmark_rounded,
-      size: 20.0,
+      activeIcon: Icons.bookmark_outline_rounded,
+      size: 22.0,
     ),
     (
       label: 'Sell',
       icon: Icons.sell_outlined,
-      activeIcon: Icons.sell_rounded,
-      size: 18.0,
+      activeIcon: Icons.sell_outlined,
+      size: 21.0,
     ),
     (
       label: 'Chat',
       icon: Icons.chat_bubble_outline_rounded,
-      activeIcon: Icons.chat_bubble_rounded,
-      size: 19.0,
+      activeIcon: Icons.chat_bubble_outline_rounded,
+      size: 20.5,
     ),
     (
       label: 'Profile',
       icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
-      size: 21.0,
+      activeIcon: Icons.person_outline_rounded,
+      size: 23.0,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenH,
-          6,
-          AppSpacing.screenH,
-          12,
+    final safeIndex = currentIndex.clamp(0, _items.length - 1);
+
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF121E22),
+            Color(0xFF0C1518),
+          ],
         ),
-        child: Container(
-          height: 66,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF132A2E),
-                Color(0xFF0C1D20),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(AppRadius.full),
-            border: Border.all(
-              color: AppColors.primary.withAlpha(32),
-              width: 1,
-            ),
-            boxShadow: AppElevation.floating,
-          ),
-          child: Row(
-            children: List.generate(_items.length, (i) {
-              final item = _items[i];
-              final isSelected = currentIndex == i;
-              final isCenter = i == 2;
-              final iconData = isSelected ? item.activeIcon : item.icon;
-              final labelStyle = AppTextStyles.caption.copyWith(
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.textSecondary.withAlpha(195),
-                height: 1.1,
-              );
+        border: Border(
+          top: BorderSide(color: AppColors.hairline, width: 1),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 68,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final tabWidth = constraints.maxWidth / _items.length;
 
-              Widget content;
-              if (isCenter) {
-                content = Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.primary.withAlpha(48),
-                        shape: BoxShape.circle,
+              return Stack(
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  // Sorotan cahaya radial + kubah glow yang bergeser mulus ke tab aktif
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    left: safeIndex * tabWidth,
+                    top: 0,
+                    bottom: 0,
+                    width: tabWidth,
+                    child: IgnorePointer(
+                      child: Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  center: const Alignment(0, 1.15),
+                                  radius: 0.95,
+                                  colors: [
+                                    AppColors.primary.withAlpha(62),
+                                    AppColors.primary.withAlpha(18),
+                                    Colors.transparent,
+                                  ],
+                                  stops: const [0.0, 0.52, 1.0],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: 28,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xFFBDFDF6),
+                                  AppColors.primary,
+                                ],
+                              ),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(14),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primary.withAlpha(155),
+                                  blurRadius: 14,
+                                  spreadRadius: 1,
+                                  offset: const Offset(0, -1),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      child: Icon(
-                        iconData,
-                        color: isSelected
-                            ? AppColors.onPrimary
-                            : AppColors.textPrimary,
-                        size: item.size,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item.label,
-                      style: labelStyle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                );
-              } else {
-                final iconColor = isSelected
-                    ? AppColors.primary
-                    : AppColors.textSecondary.withAlpha(195);
-                final iconWidget = i == 3
-                    ? _NavUnreadIcon(
-                        icon: iconData,
-                        unreadCount: unreadCount,
-                        color: iconColor,
-                        size: item.size,
-                      )
-                    : Icon(iconData, color: iconColor, size: item.size);
-
-                content = Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    iconWidget,
-                    const SizedBox(height: 4),
-                    Text(
-                      item.label,
-                      style: labelStyle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                );
-              }
-
-              return Expanded(
-                child: Semantics(
-                  label: item.label,
-                  selected: isSelected,
-                  button: true,
-                  child: Tooltip(
-                    message: item.label,
-                    child: GestureDetector(
-                      onTap: () => onTap(i),
-                      behavior: HitTestBehavior.opaque,
-                      child: Center(child: content),
                     ),
                   ),
-                ),
+
+                  // 5 Item navigasi
+                  Row(
+                    children: List.generate(_items.length, (i) {
+                      final item = _items[i];
+                      final isSelected = safeIndex == i;
+                      final iconData =
+                          isSelected ? item.activeIcon : item.icon;
+                      final iconColor = isSelected
+                          ? AppColors.primary
+                          : AppColors.textSecondary.withAlpha(165);
+
+                      final iconShadows = isSelected
+                          ? [
+                              Shadow(
+                                color: AppColors.primary.withAlpha(140),
+                                blurRadius: 12,
+                              ),
+                            ]
+                          : null;
+
+                      final iconWidget = i == 3
+                          ? _NavUnreadIcon(
+                              icon: iconData,
+                              unreadCount: unreadCount,
+                              color: iconColor,
+                              size: item.size,
+                              shadows: iconShadows,
+                            )
+                          : Icon(
+                              iconData,
+                              color: iconColor,
+                              size: item.size,
+                              shadows: iconShadows,
+                            );
+
+                      return Expanded(
+                        child: Semantics(
+                          label: item.label,
+                          selected: isSelected,
+                          button: true,
+                          child: Tooltip(
+                            message: item.label,
+                            child: GestureDetector(
+                              onTap: () => onTap(i),
+                              behavior: HitTestBehavior.opaque,
+                              child: AnimatedPadding(
+                                duration: const Duration(milliseconds: 240),
+                                curve: Curves.easeOutCubic,
+                                padding: EdgeInsets.only(
+                                  bottom: isSelected ? 10 : 0,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AnimatedScale(
+                                      duration:
+                                          const Duration(milliseconds: 220),
+                                      curve: Curves.easeOutCubic,
+                                      scale: isSelected ? 1.04 : 1.0,
+                                      child: iconWidget,
+                                    ),
+                                    AnimatedSize(
+                                      duration:
+                                          const Duration(milliseconds: 220),
+                                      curve: Curves.easeOutCubic,
+                                      child: isSelected
+                                          ? Padding(
+                                              padding:
+                                                  const EdgeInsets.only(top: 3),
+                                              child: Text(
+                                                item.label,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: AppTextStyles.caption
+                                                    .copyWith(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.primary,
+                                                  height: 1.1,
+                                                  shadows: [
+                                                    Shadow(
+                                                      color: AppColors.primary
+                                                          .withAlpha(115),
+                                                      blurRadius: 8,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
               );
-            }),
+            },
           ),
         ),
       ),
@@ -738,20 +807,23 @@ class _NavUnreadIcon extends StatelessWidget {
     required this.unreadCount,
     this.color,
     this.size = 20,
+    this.shadows,
   });
 
   final IconData icon;
   final int unreadCount;
   final Color? color;
   final double size;
+  final List<Shadow>? shadows;
 
   @override
   Widget build(BuildContext context) {
-    if (unreadCount <= 0) return Icon(icon, color: color, size: size);
+    final baseIcon = Icon(icon, color: color, size: size, shadows: shadows);
+    if (unreadCount <= 0) return baseIcon;
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Icon(icon, color: color, size: size),
+        baseIcon,
         Positioned(
           right: -10,
           top: -6,

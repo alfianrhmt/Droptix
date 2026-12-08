@@ -59,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final ListingRepository _listingRepo;
   late final EventRepository _eventRepo;
   late final ScrollController _scrollController;
+  bool _isScrolled = false;
 
   String _city = 'Surabaya';
   double? _lat;
@@ -134,6 +135,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onScroll() {
+    if (_scrollController.hasClients) {
+      final scrolled = _scrollController.offset > 6;
+      if (scrolled != _isScrolled) {
+        setState(() => _isScrolled = scrolled);
+      }
+    }
     if (_scrollController.position.pixels >=
             _scrollController.position.maxScrollExtent - 250 &&
         !_isLoadingRecentMore &&
@@ -1023,8 +1030,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final unreadNotifier = widget.socketService?.unreadNotificationsNotifier;
+    final topInset = MediaQuery.paddingOf(context).top;
     return AppBackground(
       child: Scaffold(
+        extendBodyBehindAppBar: true,
         backgroundColor: Colors.transparent,
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(56),
@@ -1036,22 +1045,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     onLocationTap: () => showLocationPickerSheet(context),
                     onNotificationTap: _openNotifications,
                     unreadNotificationsCount: unreadCount,
+                    isScrolled: _isScrolled,
                   ),
                 )
               : AppHeader(
                   city: _city,
                   onLocationTap: () => showLocationPickerSheet(context),
                   onNotificationTap: _openNotifications,
+                  isScrolled: _isScrolled,
                 ),
         ),
         body: RefreshIndicator(
+          edgeOffset: topInset + 56,
           color: AppColors.primary,
           backgroundColor: AppColors.surfaceHigh,
           onRefresh: _fetchHomeData,
           child: SingleChildScrollView(
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 100),
+            padding: EdgeInsets.only(top: topInset + 56, bottom: 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
