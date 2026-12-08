@@ -3,8 +3,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_dimensions.dart';
 import '../theme/app_text_styles.dart';
 
-/// Search bar lebar penuh, tinggi 48, surfaceHigh, radius 16.
-class AppSearchBar extends StatelessWidget {
+/// Search bar bergaya pil penuh serasi dengan HomeScreen:
+/// tinggi 48, AppColors.cardGradient, hairline 1px, fokus berwarna biru-teal.
+class AppSearchBar extends StatefulWidget {
   const AppSearchBar({
     super.key,
     this.onTap,
@@ -33,48 +34,106 @@ class AppSearchBar extends StatelessWidget {
   final bool readOnly;
 
   @override
+  State<AppSearchBar> createState() => _AppSearchBarState();
+}
+
+class _AppSearchBarState extends State<AppSearchBar> {
+  FocusNode? _internalFocus;
+  bool _focused = false;
+
+  FocusNode get _effectiveFocus => widget.focusNode ?? _internalFocus!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focusNode == null) {
+      _internalFocus = FocusNode();
+    }
+    _effectiveFocus.addListener(_onFocusChange);
+    _focused = _effectiveFocus.hasFocus;
+  }
+
+  @override
+  void didUpdateWidget(covariant AppSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _internalFocus)?.removeListener(_onFocusChange);
+      if (widget.focusNode != null) {
+        _internalFocus?.dispose();
+        _internalFocus = null;
+      } else {
+        _internalFocus ??= FocusNode();
+      }
+      _effectiveFocus.addListener(_onFocusChange);
+      _focused = _effectiveFocus.hasFocus;
+    }
+  }
+
+  @override
+  void dispose() {
+    _effectiveFocus.removeListener(_onFocusChange);
+    _internalFocus?.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (!mounted) return;
+    final hasFocus = _effectiveFocus.hasFocus;
+    if (hasFocus != _focused) {
+      setState(() => _focused = hasFocus);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: padding,
-      child: SizedBox(
-        height: 48,
+      padding: widget.padding,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: AppTouchTarget.min,
+        decoration: BoxDecoration(
+          gradient: AppColors.cardGradient,
+          borderRadius: BorderRadius.circular(AppRadius.full),
+          border: Border.all(
+            color: _focused
+                ? AppColors.primary.withAlpha(150)
+                : AppColors.hairline,
+            width: 1,
+          ),
+        ),
         child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          onTap: onTap,
-          onSubmitted: onSubmitted,
-          onChanged: onChanged,
-          autofocus: autofocus,
-          readOnly: readOnly,
+          controller: widget.controller,
+          focusNode: _effectiveFocus,
+          onTap: widget.onTap,
+          onSubmitted: widget.onSubmitted,
+          onChanged: widget.onChanged,
+          autofocus: widget.autofocus,
+          readOnly: widget.readOnly,
+          textAlignVertical: TextAlignVertical.center,
           style: AppTextStyles.body,
           decoration: InputDecoration(
-            hintText: hintText,
+            hintText: widget.hintText,
             hintStyle:
                 AppTextStyles.body.copyWith(color: AppColors.textSecondary),
-            prefixIcon: leading ??
-                const Icon(Icons.search_rounded,
-                    color: AppColors.textSecondary, size: 22),
-            suffixIcon: suffixIcon,
-            filled: true,
-            fillColor: AppColors.surfaceHigh,
-            contentPadding: const EdgeInsets.symmetric(vertical: 0),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: BorderSide.none,
+            prefixIcon: widget.leading ??
+                Icon(
+                  Icons.search_rounded,
+                  color: _focused ? AppColors.primary : AppColors.textSecondary,
+                  size: 20,
+                ),
+            suffixIcon: widget.suffixIcon,
+            filled: false,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: 12,
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide:
-                  const BorderSide(color: AppColors.outlineTeal, width: 1),
-            ),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
           ),
         ),
       ),
     );
   }
 }
-

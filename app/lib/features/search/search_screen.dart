@@ -68,6 +68,7 @@ class _SearchScreenState extends State<SearchScreen> {
   late final TextEditingController _searchController;
   late final FocusNode _focusNode;
   late final ScrollController _scrollController;
+  late final ValueNotifier<double> _scrollOffsetNotifier;
 
   String _query = '';
   String? _category;
@@ -117,6 +118,7 @@ class _SearchScreenState extends State<SearchScreen> {
     _searchController = TextEditingController(text: _query);
     _focusNode = FocusNode();
     _scrollController = ScrollController();
+    _scrollOffsetNotifier = ValueNotifier<double>(0.0);
 
     _focusNode.addListener(_onFocusChanged);
     _scrollController.addListener(_onScroll);
@@ -145,6 +147,7 @@ class _SearchScreenState extends State<SearchScreen> {
     _focusNode.dispose();
     _searchController.dispose();
     _scrollController.dispose();
+    _scrollOffsetNotifier.dispose();
     super.dispose();
   }
 
@@ -159,6 +162,13 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _onScroll() {
+    if (_scrollController.hasClients) {
+      final clamped = _scrollController.offset.clamp(0.0, 200.0);
+      if ((clamped - _scrollOffsetNotifier.value).abs() >= 1.0 ||
+          (clamped == 0.0 && _scrollOffsetNotifier.value != 0.0)) {
+        _scrollOffsetNotifier.value = clamped;
+      }
+    }
     if (_scrollController.position.pixels >=
             _scrollController.position.maxScrollExtent - 200 &&
         !_isLoadingMore &&
@@ -731,16 +741,17 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _buildTopBar() {
     final canPop = Navigator.canPop(context) || widget.onBack != null;
+    final leftPad = canPop ? AppSpacing.screenH - AppSpacing.md : AppSpacing.screenH;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenH,
+      padding: EdgeInsets.fromLTRB(
+        leftPad,
         AppSpacing.sm,
         AppSpacing.screenH,
         AppSpacing.xs,
       ),
       child: Row(
         children: [
-          if (canPop) ...[
+          if (canPop)
             GestureDetector(
               onTap: () {
                 if (widget.onBack != null) {
@@ -750,13 +761,18 @@ class _SearchScreenState extends State<SearchScreen> {
                 }
               },
               behavior: HitTestBehavior.opaque,
-              child: const Padding(
-                padding: EdgeInsets.only(right: AppSpacing.sm),
-                child: Icon(Icons.arrow_back_rounded,
-                    color: AppColors.textPrimary, size: 24),
+              child: const SizedBox(
+                width: AppTouchTarget.min,
+                height: AppTouchTarget.min,
+                child: Center(
+                  child: Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.textPrimary,
+                    size: 22,
+                  ),
+                ),
               ),
             ),
-          ],
           Expanded(
             child: AppSearchBar(
               controller: _searchController,
@@ -764,7 +780,7 @@ class _SearchScreenState extends State<SearchScreen> {
               padding: EdgeInsets.zero,
               hintText: widget.categoryName != null
                   ? 'Cari di ${widget.categoryName}…'
-                  : 'Cari artis, event, tempat…',
+                  : 'Cari acara, artis, bioskop…',
               suffixIcon: _searchController.text.isNotEmpty
                   ? GestureDetector(
                       onTap: () {
@@ -773,8 +789,14 @@ class _SearchScreenState extends State<SearchScreen> {
                         _onSearchChanged('');
                       },
                       behavior: HitTestBehavior.opaque,
-                      child: const Icon(Icons.close_rounded,
-                          color: AppColors.textSecondary, size: 20),
+                      child: const SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Center(
+                          child: Icon(Icons.close_rounded,
+                              color: AppColors.textSecondary, size: 18),
+                        ),
+                      ),
                     )
                   : null,
               onSubmitted: _onSubmitSearch,
@@ -789,29 +811,36 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildCategoryBanner() {
     if (widget.categoryName == null) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.screenH,
-        vertical: 4,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenH,
+        AppSpacing.xs,
+        AppSpacing.screenH,
+        AppSpacing.xs,
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: AppColors.surfaceHigh,
+              color: AppColors.primary.withAlpha(28),
               borderRadius: BorderRadius.circular(AppRadius.full),
-              border: Border.all(color: AppColors.primary, width: 1),
+              border: Border.all(
+                color: AppColors.primary.withAlpha(110),
+                width: 1,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.category_rounded,
+                const Icon(Icons.local_activity_outlined,
                     size: 14, color: AppColors.primary),
-                const SizedBox(width: 4),
+                const SizedBox(width: 6),
                 Text(
                   widget.categoryName!,
-                  style: AppTextStyles.caption
-                      .copyWith(color: AppColors.textPrimary),
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -968,17 +997,9 @@ class _SearchScreenState extends State<SearchScreen> {
 
     if (visibleEvents.isNotEmpty) {
       children.add(
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenH,
-            AppSpacing.md,
-            AppSpacing.screenH,
-            AppSpacing.xs,
-          ),
-          child: Text(
-            'Acara',
-            style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
-          ),
+        const SectionHeader(
+          title: 'Acara',
+          showSeeAll: false,
         ),
       );
       for (final event in visibleEvents) {
@@ -988,19 +1009,11 @@ class _SearchScreenState extends State<SearchScreen> {
 
     if (_items.isNotEmpty) {
       if (visibleEvents.isNotEmpty) {
+        children.add(const SizedBox(height: AppSpacing.sm));
         children.add(
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              AppSpacing.lg,
-              AppSpacing.screenH,
-              AppSpacing.xs,
-            ),
-            child: Text(
-              'Tiket Tersedia',
-              style:
-                  AppTextStyles.label.copyWith(color: AppColors.textSecondary),
-            ),
+          const SectionHeader(
+            title: 'Tiket Tersedia',
+            showSeeAll: false,
           ),
         );
       }
@@ -1013,9 +1026,6 @@ class _SearchScreenState extends State<SearchScreen> {
             onTap: () => _handleListingTap(item),
           ),
         );
-        if (i < _items.length - 1) {
-          children.add(const Divider(height: 1, color: AppColors.divider));
-        }
       }
     } else if (visibleEvents.isNotEmpty) {
       children.add(
@@ -1027,10 +1037,11 @@ class _SearchScreenState extends State<SearchScreen> {
             0,
           ),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: AppColors.surfaceHigh,
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              gradient: AppColors.cardGradient,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: AppColors.hairline),
             ),
             child: Text(
               'Belum ada tiket yang dijual untuk pencarian ini. Ketuk acara di atas untuk memantau tiket baru.',
@@ -1083,111 +1094,108 @@ class _SearchScreenState extends State<SearchScreen> {
             ? 'Bioskop · Multi-Lokasi'
             : event.category.nama);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(
+    return Padding(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.screenH,
-        vertical: AppSpacing.xs,
+        vertical: 5,
       ),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => EventDetailScreen(
-                  eventId: event.id,
-                  initialEvent: event,
-                  eventRepository: _eventRepo,
+      child: GestureDetector(
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => EventDetailScreen(
+                eventId: event.id,
+                initialEvent: event,
+                eventRepository: _eventRepo,
+              ),
+            ),
+          );
+        },
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 8, AppSpacing.md, 8),
+          decoration: BoxDecoration(
+            gradient: AppColors.cardGradient,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                child: SizedBox(
+                  width: 48,
+                  height: 72,
+                  child: EventPoster(
+                    title: event.nama,
+                    posterUrl: event.posterUrl,
+                    categorySlug: event.category.slug,
+                    width: 48,
+                    borderRadius: AppRadius.sm,
+                  ),
                 ),
               ),
-            );
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: SizedBox(
-                    width: 44,
-                    height: 66,
-                    child: EventPoster(
-                      title: event.nama,
-                      posterUrl: event.posterUrl,
-                      categorySlug: event.category.slug,
-                      width: 44,
-                      borderRadius: 10,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.nama,
+                      style: AppTextStyles.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        event.nama,
-                        style: AppTextStyles.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: AppTextStyles.caption
-                            .copyWith(color: AppColors.textSecondary),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: AppTextStyles.caption
+                          .copyWith(color: AppColors.textSecondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(
+                          hasTickets
+                              ? Icons.confirmation_number_outlined
+                              : Icons.notifications_none_rounded,
+                          size: 13,
+                          color: hasTickets
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
                             hasTickets
-                                ? Icons.confirmation_number_outlined
-                                : Icons.notifications_none_rounded,
-                            size: 13,
-                            color: hasTickets
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              hasTickets
-                                  ? '$ticketCount tiket tersedia'
-                                  : 'Belum ada tiket · Pantau',
-                              style: AppTextStyles.caption.copyWith(
-                                color: hasTickets
-                                    ? AppColors.primary
-                                    : AppColors.textSecondary,
-                                fontWeight: hasTickets
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                                ? '$ticketCount tiket tersedia'
+                                : 'Belum ada tiket · Pantau',
+                            style: AppTextStyles.caption.copyWith(
+                              color: hasTickets
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
+                              fontWeight: hasTickets
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: AppColors.textSecondary,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textSecondary,
+              ),
+            ],
           ),
         ),
       ),
@@ -1212,27 +1220,52 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AppBackground(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildTopBar(),
-              _buildCategoryBanner(),
-              const SizedBox(height: AppSpacing.xs),
-              _buildFilterChips(),
-              const SizedBox(height: AppSpacing.xs),
-              Expanded(
-                child: _showRecentSearches && _recentSearches.isNotEmpty
-                    ? _buildRecentSearches()
-                    : _buildResultsList(),
-              ),
-            ],
+    return ValueListenableBuilder<double>(
+      valueListenable: _scrollOffsetNotifier,
+      builder: (context, scrollOffset, bodyChild) {
+        final glowOpacity = (1.0 - (scrollOffset / 150.0)).clamp(0.0, 1.0);
+        final headerProgress = (scrollOffset / 28.0).clamp(0.0, 1.0);
+        return AppBackground(
+          glowOpacity: glowOpacity,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.bg.withAlpha((headerProgress * 255).round()),
+                    border: Border(
+                      bottom: BorderSide(
+                        color: Colors.white
+                            .withAlpha((headerProgress * 18).round()),
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                  child: SafeArea(
+                    bottom: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildTopBar(),
+                        _buildCategoryBanner(),
+                        const SizedBox(height: AppSpacing.xs),
+                        _buildFilterChips(),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(child: bodyChild!),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
+      child: _showRecentSearches && _recentSearches.isNotEmpty
+          ? _buildRecentSearches()
+          : _buildResultsList(),
     );
   }
 }

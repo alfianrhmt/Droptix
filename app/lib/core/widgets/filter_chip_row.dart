@@ -39,7 +39,7 @@ List<FilterChipData> defaultFilterChips({
   return all;
 }
 
-/// Baris chip yang bisa digeser horizontal.
+/// Baris chip filter horizontal bergaya gelap Biru-Teal serasi dengan Home.
 class FilterChipRow extends StatelessWidget {
   const FilterChipRow({
     super.key,
@@ -69,30 +69,48 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final active = chip.isActive;
+    final fg = active ? AppColors.primary : AppColors.textPrimary.withAlpha(220);
+
     return GestureDetector(
       onTap: chip.onTap,
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        height: 38,
+        padding: EdgeInsets.only(
+          left: AppSpacing.md + 2,
+          right: chip.hasDropdown ? AppSpacing.sm + 2 : AppSpacing.md + 2,
+        ),
         decoration: BoxDecoration(
-          color: chip.isActive ? Colors.white : AppColors.chipInactive,
+          color: active
+              ? AppColors.primary.withAlpha(32)
+              : AppColors.surfaceHigh,
           borderRadius: BorderRadius.circular(AppRadius.full),
+          border: Border.all(
+            color: active
+                ? AppColors.primary.withAlpha(140)
+                : AppColors.hairline,
+            width: 1,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               chip.label,
-              style: AppTextStyles.label.copyWith(
-                color: chip.isActive ? Colors.black : AppColors.textPrimary,
+              style: AppTextStyles.caption.copyWith(
+                fontSize: 12.5,
+                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                color: fg,
               ),
             ),
             if (chip.hasDropdown) ...[
               const SizedBox(width: 2),
               Icon(
-                Icons.arrow_drop_down_rounded,
-                size: 18,
-                color: chip.isActive ? Colors.black : AppColors.textPrimary,
+                Icons.keyboard_arrow_down_rounded,
+                size: 16,
+                color: active ? AppColors.primary : AppColors.textSecondary,
               ),
             ],
           ],

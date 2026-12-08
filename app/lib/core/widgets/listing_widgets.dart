@@ -291,116 +291,125 @@ class ListingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screenH, vertical: AppSpacing.sm),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Thumbnail 72×72
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              child: SizedBox(
-                width: 72,
-                height: 72,
-                child: _PosterImage(
-                  posterUrl: listing.posterUrl,
-                  eventName: listing.eventName,
+    final showBookmark = onFavoriteTap != null || listing.isSaved;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.screenH,
+        vertical: 5,
+      ),
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 8, AppSpacing.lg, 8),
+          decoration: BoxDecoration(
+            gradient: AppColors.cardGradient,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Thumbnail konsentris 64x64 (20 - 8 = 12) serasi dengan Home
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: _PosterImage(
+                    posterUrl: listing.posterUrl,
+                    eventName: listing.eventName,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            // Info tengah
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    listing.eventName,
-                    style: AppTextStyles.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      listing.venueName,
-                      listing.city,
-                      if (listing.distanceKm != null) listing.distanceLabel,
-                    ].join(' · '),
-                    style: AppTextStyles.bodySmall
-                        .copyWith(color: AppColors.textSecondary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: AppSpacing.md,
-                    runSpacing: 2,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.calendar_today_rounded,
-                              size: 12, color: AppColors.urgent),
-                          const SizedBox(width: 4),
-                          Flexible(
+              const SizedBox(width: AppSpacing.md),
+              // Info tengah
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      listing.eventName,
+                      style: AppTextStyles.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        listing.venueName,
+                        listing.city,
+                        if (listing.distanceKm != null) listing.distanceLabel,
+                      ].join(' · '),
+                      style: AppTextStyles.caption
+                          .copyWith(color: AppColors.textSecondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
                             child: CountdownBadge(eventDate: listing.eventDate),
                           ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              // Harga (aksen teal utama) + jumlah tiket + bookmark opsional
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (showStatusBadge && listing.status != null) ...[
+                    ListingStatusBadge(status: listing.status!),
+                    const SizedBox(height: 4),
+                  ],
+                  Text(
+                    listing.formattedPrice,
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${listing.ticketCount} tiket',
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.textSecondary),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.confirmation_number_outlined,
-                              size: 12, color: AppColors.primary),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              '${listing.ticketCount} tiket',
-                              style: AppTextStyles.caption
-                                  .copyWith(color: AppColors.primary),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                      if (showBookmark) ...[
+                        const SizedBox(width: 6),
+                        GestureDetector(
+                          onTap: onFavoriteTap,
+                          behavior: HitTestBehavior.opaque,
+                          child: Icon(
+                            listing.isSaved
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_outline_rounded,
+                            color: listing.isSaved
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                            size: 18,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ],
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            // Harga + status + favorit
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (showStatusBadge && listing.status != null) ...[
-                  ListingStatusBadge(status: listing.status!),
-                  const SizedBox(height: 4),
-                ],
-                Text(listing.formattedPrice, style: AppTextStyles.label),
-                const SizedBox(height: 4),
-                GestureDetector(
-                  onTap: onFavoriteTap,
-                  child: Icon(
-                    listing.isSaved
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_outline_rounded,
-                    color: listing.isSaved
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
-                    size: 22,
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
