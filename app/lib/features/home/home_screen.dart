@@ -59,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final ListingRepository _listingRepo;
   late final EventRepository _eventRepo;
   late final ScrollController _scrollController;
-  bool _isScrolled = false;
+  late final ValueNotifier<double> _scrollOffsetNotifier;
 
   String _city = 'Surabaya';
   double? _lat;
@@ -97,6 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _eventRepo = widget.eventRepository ?? EventRepository(apiClient);
 
     _scrollController = ScrollController();
+    _scrollOffsetNotifier = ValueNotifier<double>(0.0);
     _scrollController.addListener(_onScroll);
   }
 
@@ -131,14 +132,16 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _scrollOffsetNotifier.dispose();
     super.dispose();
   }
 
   void _onScroll() {
     if (_scrollController.hasClients) {
-      final scrolled = _scrollController.offset > 6;
-      if (scrolled != _isScrolled) {
-        setState(() => _isScrolled = scrolled);
+      final clamped = _scrollController.offset.clamp(0.0, 200.0);
+      if ((clamped - _scrollOffsetNotifier.value).abs() >= 1.0 ||
+          (clamped == 0.0 && _scrollOffsetNotifier.value != 0.0)) {
+        _scrollOffsetNotifier.value = clamped;
       }
     }
     if (_scrollController.position.pixels >=
@@ -746,11 +749,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: const [0.0, 0.45, 1.0],
+                  stops: const [0.0, 0.38, 0.72, 1.0],
                   colors: [
-                    AppColors.bg.withAlpha(20),
-                    AppColors.bg.withAlpha(70),
-                    AppColors.bg.withAlpha(240),
+                    AppColors.bg.withAlpha(15),
+                    AppColors.bg.withAlpha(45),
+                    AppColors.bg.withAlpha(205),
+                    AppColors.bg.withAlpha(250),
                   ],
                 ),
               ),
@@ -1031,61 +1035,70 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final unreadNotifier = widget.socketService?.unreadNotificationsNotifier;
     final topInset = MediaQuery.paddingOf(context).top;
-    return AppBackground(
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        backgroundColor: Colors.transparent,
-        appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
-          child: unreadNotifier != null
-              ? ValueListenableBuilder<int>(
-                  valueListenable: unreadNotifier,
-                  builder: (context, unreadCount, _) => AppHeader(
-                    city: _city,
-                    onLocationTap: () => showLocationPickerSheet(context),
-                    onNotificationTap: _openNotifications,
-                    unreadNotificationsCount: unreadCount,
-                    isScrolled: _isScrolled,
-                  ),
-                )
-              : AppHeader(
-                  city: _city,
-                  onLocationTap: () => showLocationPickerSheet(context),
-                  onNotificationTap: _openNotifications,
-                  isScrolled: _isScrolled,
-                ),
-        ),
-        body: RefreshIndicator(
-          edgeOffset: topInset + 56,
-          color: AppColors.primary,
-          backgroundColor: AppColors.surfaceHigh,
-          onRefresh: _fetchHomeData,
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(top: topInset + 56, bottom: 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: AppSpacing.xs),
-                _buildSearchBar(),
-                const SizedBox(height: AppSpacing.lg),
-                _buildBanners(),
-                const SizedBox(height: 20),
-                SectionHeader(
-                  title: 'Kategori',
-                  onSeeAll: () => _openSearch(),
-                ),
-                _buildResellTypeTiles(),
-                const SizedBox(height: AppSpacing.md),
-                _buildQuickFilterBar(),
-                _buildEndingSoonSection(),
-                const SizedBox(height: 20),
-                _buildPopularEventsSection(),
-                const SizedBox(height: AppSpacing.xs),
-                _buildRecentSection(),
-              ],
+    return ValueListenableBuilder<double>(
+      valueListenable: _scrollOffsetNotifier,
+      builder: (context, scrollOffset, child) {
+        final glowOpacity = (1.0 - (scrollOffset / 160.0)).clamp(0.0, 1.0);
+        final headerProgress = (scrollOffset / 36.0).clamp(0.0, 1.0);
+        return AppBackground(
+          glowOpacity: glowOpacity,
+          child: Scaffold(
+            extendBodyBehindAppBar: true,
+            backgroundColor: Colors.transparent,
+            appBar: PreferredSize(
+              preferredSize: const Size.fromHeight(56),
+              child: unreadNotifier != null
+                  ? ValueListenableBuilder<int>(
+                      valueListenable: unreadNotifier,
+                      builder: (context, unreadCount, _) => AppHeader(
+                        city: _city,
+                        onLocationTap: () => showLocationPickerSheet(context),
+                        onNotificationTap: _openNotifications,
+                        unreadNotificationsCount: unreadCount,
+                        scrollProgress: headerProgress,
+                      ),
+                    )
+                  : AppHeader(
+                      city: _city,
+                      onLocationTap: () => showLocationPickerSheet(context),
+                      onNotificationTap: _openNotifications,
+                      scrollProgress: headerProgress,
+                    ),
             ),
+            body: child,
+          ),
+        );
+      },
+      child: RefreshIndicator(
+        edgeOffset: topInset + 56,
+        color: AppColors.primary,
+        backgroundColor: AppColors.surfaceHigh,
+        onRefresh: _fetchHomeData,
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(top: topInset + 56, bottom: 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: AppSpacing.xs),
+              _buildSearchBar(),
+              const SizedBox(height: AppSpacing.lg),
+              _buildBanners(),
+              const SizedBox(height: 20),
+              SectionHeader(
+                title: 'Kategori',
+                onSeeAll: () => _openSearch(),
+              ),
+              _buildResellTypeTiles(),
+              const SizedBox(height: AppSpacing.md),
+              _buildQuickFilterBar(),
+              _buildEndingSoonSection(),
+              const SizedBox(height: 20),
+              _buildPopularEventsSection(),
+              const SizedBox(height: AppSpacing.xs),
+              _buildRecentSection(),
+            ],
           ),
         ),
       ),

@@ -574,31 +574,31 @@ class DroptixBottomNav extends StatelessWidget {
       label: 'Home',
       icon: Icons.home_outlined,
       activeIcon: Icons.home_outlined,
-      size: 23.0,
+      size: 22.5,
     ),
     (
       label: 'Saved',
       icon: Icons.bookmark_outline_rounded,
       activeIcon: Icons.bookmark_outline_rounded,
-      size: 22.0,
+      size: 21.5,
     ),
     (
       label: 'Sell',
       icon: Icons.sell_outlined,
       activeIcon: Icons.sell_outlined,
-      size: 21.0,
+      size: 20.5,
     ),
     (
       label: 'Chat',
       icon: Icons.chat_bubble_outline_rounded,
       activeIcon: Icons.chat_bubble_outline_rounded,
-      size: 20.5,
+      size: 20.0,
     ),
     (
       label: 'Profile',
       icon: Icons.person_outline_rounded,
       activeIcon: Icons.person_outline_rounded,
-      size: 23.0,
+      size: 22.5,
     ),
   ];
 
@@ -609,16 +609,9 @@ class DroptixBottomNav extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF121E22),
-            Color(0xFF0C1518),
-          ],
-        ),
+        color: Color(0xFF141E22),
         border: Border(
-          top: BorderSide(color: AppColors.hairline, width: 1),
+          top: BorderSide(color: Color(0x12FFFFFF), width: 1),
         ),
       ),
       child: SafeArea(
@@ -628,64 +621,22 @@ class DroptixBottomNav extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final tabWidth = constraints.maxWidth / _items.length;
+              final targetCenterX = (safeIndex + 0.5) * tabWidth;
 
               return Stack(
                 clipBehavior: Clip.hardEdge,
                 children: [
-                  // Sorotan cahaya radial + kubah glow yang bergeser mulus ke tab aktif
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 260),
-                    curve: Curves.easeOutCubic,
-                    left: safeIndex * tabWidth,
-                    top: 0,
-                    bottom: 0,
-                    width: tabWidth,
+                  // Cahaya radial & kubah kecil di bawah — digambar pada kanvas penuh
+                  // agar pendaran memudar halus tanpa garis potong kotak antar-tab.
+                  Positioned.fill(
                     child: IgnorePointer(
-                      child: Stack(
-                        alignment: Alignment.bottomCenter,
-                        children: [
-                          Positioned.fill(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: RadialGradient(
-                                  center: const Alignment(0, 1.15),
-                                  radius: 0.95,
-                                  colors: [
-                                    AppColors.primary.withAlpha(62),
-                                    AppColors.primary.withAlpha(18),
-                                    Colors.transparent,
-                                  ],
-                                  stops: const [0.0, 0.52, 1.0],
-                                ),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 28,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0xFFBDFDF6),
-                                  AppColors.primary,
-                                ],
-                              ),
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(14),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primary.withAlpha(155),
-                                  blurRadius: 14,
-                                  spreadRadius: 1,
-                                  offset: const Offset(0, -1),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(end: targetCenterX),
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, centerX, _) => CustomPaint(
+                          painter: _NavGlowPainter(centerX: centerX),
+                        ),
                       ),
                     ),
                   ),
@@ -699,13 +650,13 @@ class DroptixBottomNav extends StatelessWidget {
                           isSelected ? item.activeIcon : item.icon;
                       final iconColor = isSelected
                           ? AppColors.primary
-                          : AppColors.textSecondary.withAlpha(165);
+                          : const Color(0xFF8B999C);
 
                       final iconShadows = isSelected
                           ? [
                               Shadow(
-                                color: AppColors.primary.withAlpha(140),
-                                blurRadius: 12,
+                                color: AppColors.primary.withAlpha(95),
+                                blurRadius: 8,
                               ),
                             ]
                           : null;
@@ -739,19 +690,13 @@ class DroptixBottomNav extends StatelessWidget {
                                 duration: const Duration(milliseconds: 240),
                                 curve: Curves.easeOutCubic,
                                 padding: EdgeInsets.only(
-                                  bottom: isSelected ? 10 : 0,
+                                  bottom: isSelected ? 4 : 0,
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    AnimatedScale(
-                                      duration:
-                                          const Duration(milliseconds: 220),
-                                      curve: Curves.easeOutCubic,
-                                      scale: isSelected ? 1.04 : 1.0,
-                                      child: iconWidget,
-                                    ),
+                                    iconWidget,
                                     AnimatedSize(
                                       duration:
                                           const Duration(milliseconds: 220),
@@ -773,8 +718,8 @@ class DroptixBottomNav extends StatelessWidget {
                                                   shadows: [
                                                     Shadow(
                                                       color: AppColors.primary
-                                                          .withAlpha(115),
-                                                      blurRadius: 8,
+                                                          .withAlpha(80),
+                                                      blurRadius: 6,
                                                     ),
                                                   ],
                                                 ),
@@ -799,6 +744,57 @@ class DroptixBottomNav extends StatelessWidget {
       ),
     );
   }
+}
+
+class _NavGlowPainter extends CustomPainter {
+  const _NavGlowPainter({required this.centerX});
+
+  final double centerX;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+
+    // 1. Pendaran cahaya lembut yang meluruh habis tanpa terpotong kotak tab
+    final glowCenter = Offset(centerX, size.height + 2);
+    const glowRadius = 52.0;
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          AppColors.primary.withAlpha(72),
+          AppColors.primary.withAlpha(24),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.45, 1.0],
+      ).createShader(Rect.fromCircle(center: glowCenter, radius: glowRadius));
+    canvas.drawCircle(glowCenter, glowRadius, glowPaint);
+
+    // 2. Kubah setengah lingkaran ramping di tepi paling bawah
+    const domeW = 20.0;
+    const domeH = 5.5;
+    final domeRect = Rect.fromLTWH(
+      centerX - domeW / 2,
+      size.height - domeH,
+      domeW,
+      domeH * 2,
+    );
+    final domePaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xFFC8FFF9),
+          AppColors.primary,
+        ],
+      ).createShader(
+        Rect.fromLTWH(centerX - domeW / 2, size.height - domeH, domeW, domeH),
+      );
+    canvas.drawOval(domeRect, domePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _NavGlowPainter oldDelegate) =>
+      oldDelegate.centerX != centerX;
 }
 
 class _NavUnreadIcon extends StatelessWidget {

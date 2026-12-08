@@ -14,6 +14,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     this.onNotificationTap,
     this.unreadNotificationsCount = 0,
     this.isScrolled = false,
+    this.scrollProgress,
   });
 
   final String city;
@@ -21,6 +22,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onNotificationTap;
   final int unreadNotificationsCount;
   final bool isScrolled;
+  final double? scrollProgress;
 
   @override
   Size get preferredSize => const Size.fromHeight(56);
@@ -33,16 +35,17 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
         ? AppSpacing.screenH - AppSpacing.md
         : AppSpacing.screenH;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
+    final progress =
+        (scrollProgress ?? (isScrolled ? 1.0 : 0.0)).clamp(0.0, 1.0);
+    final bgAlpha = (progress * 255).round();
+    final borderAlpha = (progress * 18).round();
+
+    return Container(
       decoration: BoxDecoration(
-        color: isScrolled
-            ? AppColors.bg.withAlpha(242)
-            : Colors.transparent,
+        color: AppColors.bg.withAlpha(bgAlpha),
         border: Border(
           bottom: BorderSide(
-            color: isScrolled ? AppColors.hairline : Colors.transparent,
+            color: Colors.white.withAlpha(borderAlpha),
             width: 1,
           ),
         ),
