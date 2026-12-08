@@ -617,7 +617,7 @@ class DroptixBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: 64,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final tabWidth = constraints.maxWidth / _items.length;
@@ -641,100 +641,112 @@ class DroptixBottomNav extends StatelessWidget {
                     ),
                   ),
 
-                  // 5 Item navigasi
-                  Row(
-                    children: List.generate(_items.length, (i) {
-                      final item = _items[i];
-                      final isSelected = safeIndex == i;
-                      final iconData =
-                          isSelected ? item.activeIcon : item.icon;
-                      final iconColor = isSelected
-                          ? AppColors.primary
-                          : const Color(0xFF8B999C);
+                  // 5 Item navigasi — WAJIB Positioned.fill agar penuh setinggi 64px
+                  // dan semua ikon benar-benar terpusat vertikal.
+                  Positioned.fill(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: List.generate(_items.length, (i) {
+                        final item = _items[i];
+                        final isSelected = safeIndex == i;
+                        final iconData =
+                            isSelected ? item.activeIcon : item.icon;
+                        final iconColor = isSelected
+                            ? AppColors.primary
+                            : const Color(0xFF7D8C90);
 
-                      final iconShadows = isSelected
-                          ? [
-                              Shadow(
-                                color: AppColors.primary.withAlpha(95),
-                                blurRadius: 8,
-                              ),
-                            ]
-                          : null;
-
-                      final iconWidget = i == 3
-                          ? _NavUnreadIcon(
-                              icon: iconData,
-                              unreadCount: unreadCount,
-                              color: iconColor,
-                              size: item.size,
-                              shadows: iconShadows,
-                            )
-                          : Icon(
-                              iconData,
-                              color: iconColor,
-                              size: item.size,
-                              shadows: iconShadows,
-                            );
-
-                      return Expanded(
-                        child: Semantics(
-                          label: item.label,
-                          selected: isSelected,
-                          button: true,
-                          child: Tooltip(
-                            message: item.label,
-                            child: GestureDetector(
-                              onTap: () => onTap(i),
-                              behavior: HitTestBehavior.opaque,
-                              child: AnimatedPadding(
-                                duration: const Duration(milliseconds: 240),
-                                curve: Curves.easeOutCubic,
-                                padding: EdgeInsets.only(
-                                  bottom: isSelected ? 4 : 0,
+                        final iconShadows = isSelected
+                            ? [
+                                Shadow(
+                                  color: AppColors.primary.withAlpha(110),
+                                  blurRadius: 10,
                                 ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    iconWidget,
-                                    AnimatedSize(
-                                      duration:
-                                          const Duration(milliseconds: 220),
-                                      curve: Curves.easeOutCubic,
-                                      child: isSelected
-                                          ? Padding(
-                                              padding:
-                                                  const EdgeInsets.only(top: 3),
-                                              child: Text(
-                                                item.label,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: AppTextStyles.caption
-                                                    .copyWith(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: AppColors.primary,
-                                                  height: 1.1,
-                                                  shadows: [
-                                                    Shadow(
-                                                      color: AppColors.primary
-                                                          .withAlpha(80),
-                                                      blurRadius: 6,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            )
-                                          : const SizedBox.shrink(),
+                              ]
+                            : null;
+
+                        final iconWidget = i == 3
+                            ? _NavUnreadIcon(
+                                icon: iconData,
+                                unreadCount: unreadCount,
+                                color: iconColor,
+                                size: item.size,
+                                shadows: iconShadows,
+                              )
+                            : Icon(
+                                iconData,
+                                color: iconColor,
+                                size: item.size,
+                                shadows: iconShadows,
+                              );
+
+                        return Expanded(
+                          child: Semantics(
+                            label: item.label,
+                            selected: isSelected,
+                            button: true,
+                            child: Tooltip(
+                              message: item.label,
+                              child: GestureDetector(
+                                onTap: () => onTap(i),
+                                behavior: HitTestBehavior.opaque,
+                                child: SizedBox.expand(
+                                  child: AnimatedPadding(
+                                    duration:
+                                        const Duration(milliseconds: 240),
+                                    curve: Curves.easeOutCubic,
+                                    padding: EdgeInsets.only(
+                                      bottom: isSelected ? 6 : 0,
                                     ),
-                                  ],
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        iconWidget,
+                                        AnimatedSize(
+                                          duration: const Duration(
+                                              milliseconds: 220),
+                                          curve: Curves.easeOutCubic,
+                                          child: isSelected
+                                              ? Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 3),
+                                                  child: Text(
+                                                    item.label,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: AppTextStyles.caption
+                                                        .copyWith(
+                                                      fontSize: 11,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: AppColors.primary,
+                                                      height: 1.1,
+                                                      shadows: [
+                                                        Shadow(
+                                                          color: AppColors
+                                                              .primary
+                                                              .withAlpha(90),
+                                                          blurRadius: 6,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                )
+                                              : const SizedBox.shrink(),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
+                        );
+                      }),
+                    ),
                   ),
                 ],
               );
@@ -755,22 +767,34 @@ class _NavGlowPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
 
-    // 1. Pendaran cahaya lembut yang meluruh habis tanpa terpotong kotak tab
-    final glowCenter = Offset(centerX, size.height + 2);
-    const glowRadius = 52.0;
+    // 1. Pendaran cahaya radial lembut yang menerangi teks & ikon aktif dari bawah
+    final glowCenter = Offset(centerX, size.height);
+    const glowRadius = 46.0;
     final glowPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          AppColors.primary.withAlpha(72),
-          AppColors.primary.withAlpha(24),
+          AppColors.primary.withAlpha(64),
+          AppColors.primary.withAlpha(20),
           Colors.transparent,
         ],
-        stops: const [0.0, 0.45, 1.0],
+        stops: const [0.0, 0.48, 1.0],
       ).createShader(Rect.fromCircle(center: glowCenter, radius: glowRadius));
     canvas.drawCircle(glowCenter, glowRadius, glowPaint);
 
-    // 2. Kubah setengah lingkaran ramping di tepi paling bawah
-    const domeW = 20.0;
+    // 2. Halo cincin halus di sekeliling kubah setengah lingkaran (gaya referensi)
+    const haloW = 26.0;
+    const haloH = 8.5;
+    final haloRect = Rect.fromLTWH(
+      centerX - haloW / 2,
+      size.height - haloH,
+      haloW,
+      haloH * 2,
+    );
+    final haloPaint = Paint()..color = AppColors.primary.withAlpha(42);
+    canvas.drawOval(haloRect, haloPaint);
+
+    // 3. Kubah setengah lingkaran menyala di dasar tab aktif
+    const domeW = 19.0;
     const domeH = 5.5;
     final domeRect = Rect.fromLTWH(
       centerX - domeW / 2,
