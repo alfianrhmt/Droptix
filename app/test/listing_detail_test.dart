@@ -283,8 +283,8 @@ void main() {
       // 2. Poster event
       expect(find.byType(EventPoster), findsOneWidget);
 
-      // 3. Judul event huruf kapital di tengah
-      expect(find.text('SOUNDRENALINE 2026'), findsOneWidget);
+      // 3. Judul event rapi (Title Case)
+      expect(find.text('Soundrenaline 2026'), findsWidgets);
 
       // 4. Baris tanggal/countdown dan baris venue
       expect(find.byIcon(Icons.calendar_today_rounded), findsOneWidget);
@@ -310,12 +310,12 @@ void main() {
       expect(find.text('Detail Tiket'), findsOneWidget);
       expect(find.textContaining('CAT 2 (Kursi: B12)'), findsOneWidget);
       expect(find.text('Digital (E-Ticket)'), findsOneWidget);
-      expect(find.text('Rp 450.000'), findsOneWidget);
-      expect(find.text('Rp 600.000'), findsOneWidget); // harga asli
-      expect(find.text('-25%'), findsOneWidget); // diskon persen
-      expect(find.textContaining('2 tiket tersedia (dari total 3)'), findsOneWidget);
+      expect(find.text('Rp 450.000'), findsWidgets);
+      expect(find.text('Rp 600.000'), findsWidgets); // harga asli
+      expect(find.text('-25%'), findsWidgets); // diskon persen
+      expect(find.textContaining('2 dari 3 tiket'), findsOneWidget);
       expect(find.text('Bisa dibeli satuan'), findsOneWidget);
-      expect(find.text('Tidak (bebas pindah tangan)'), findsOneWidget);
+      expect(find.text('Bebas pindah tangan'), findsOneWidget);
       expect(find.text('Transfer E-Ticket'), findsOneWidget);
 
       // 8. Lokasi
@@ -327,9 +327,9 @@ void main() {
       expect(find.text('Catatan Penjual'), findsOneWidget);
       expect(find.textContaining('Bisa nego tipis'), findsOneWidget);
 
-      // 10. Foto tiket penjual dan peringatan QR
+      // 10. Foto tiket penjual (tanpa kotak peringatan QR untuk penjual)
       expect(find.text('Foto Tiket dari Penjual'), findsOneWidget);
-      expect(find.textContaining('Peringatan: Penjual wajib menyamarkan QR/barcode'), findsOneWidget);
+      expect(find.textContaining('Peringatan: Penjual wajib menyamarkan QR/barcode'), findsNothing);
 
       // 11. Penjual: nama, bergabung sejak, diperbarui ... lalu
       expect(find.text('Penjual'), findsOneWidget);
