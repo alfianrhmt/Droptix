@@ -5,11 +5,14 @@ import '../../core/auth/token_storage.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimensions.dart';
+import '../../core/theme/app_elevation.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/widgets/app_background.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/event_poster.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/stats_card.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../chat/chat_repository.dart';
 import '../chat/chat_screen.dart';
 import '../chat/chat_socket_service.dart';
@@ -48,6 +51,8 @@ class ListingDetailScreen extends StatefulWidget {
 
 class _ListingDetailScreenState extends State<ListingDetailScreen> {
   late final ListingRepository _repo;
+  late final ScrollController _scrollController;
+  late final ValueNotifier<double> _scrollOffsetNotifier;
   ListingItem? _item;
   bool _isLoading = false;
   String? _errorMessage;
@@ -58,8 +63,29 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     super.initState();
     _repo = widget.listingRepository ??
         ListingRepository(ApiClient(tokenStorage: TokenStorage()));
+    _scrollController = ScrollController();
+    _scrollOffsetNotifier = ValueNotifier<double>(0.0);
+    _scrollController.addListener(_onScroll);
     _item = widget.initialItem;
     _fetchDetail();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    _scrollOffsetNotifier.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.hasClients) {
+      final clamped = _scrollController.offset.clamp(0.0, 200.0);
+      if ((clamped - _scrollOffsetNotifier.value).abs() >= 1.0 ||
+          (clamped == 0.0 && _scrollOffsetNotifier.value != 0.0)) {
+        _scrollOffsetNotifier.value = clamped;
+      }
+    }
   }
 
   Future<void> _fetchDetail() async {
@@ -278,44 +304,109 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final item = _item;
+    final topInset = MediaQuery.paddingOf(context).top;
 
-    return Scaffold(
-      backgroundColor: AppColors.bg,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        actions: [
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
-            color: AppColors.surface,
-            onSelected: (val) {
-              if (val == 'report') _handleReportListing();
-            },
-            itemBuilder: (ctx) => [
-              PopupMenuItem(
-                value: 'report',
-                child: Row(
-                  children: [
-                    const Icon(Icons.flag_outlined, color: AppColors.urgent, size: 20),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text('Laporkan listing', style: AppTextStyles.bodySmall),
-                  ],
+    return ValueListenableBuilder<double>(
+      valueListenable: _scrollOffsetNotifier,
+      builder: (context, scrollOffset, bodyChild) {
+        final glowOpacity = (1.0 - (scrollOffset / 160.0)).clamp(0.0, 1.0);
+        final headerProgress = (scrollOffset / 36.0).clamp(0.0, 1.0);
+        return AppBackground(
+          glowOpacity: glowOpacity,
+          child: Scaffold(
+            extendBodyBehindAppBar: true,
+            backgroundColor: Colors.transparent,
+            appBar: PreferredSize(
+              preferredSize: const Size.fromHeight(56),
+              child: Container(
+                decoration: BoxDecoration(
+                  color:
+                      AppColors.bg.withAlpha((headerProgress * 255).round()),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: Colors.white
+                          .withAlpha((headerProgress * 18).round()),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: SizedBox(
+                    height: 56,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.screenH - AppSpacing.md,
+                      ),
+                      child: Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => Navigator.of(context).maybePop(),
+                            behavior: HitTestBehavior.opaque,
+                            child: const SizedBox(
+                              width: AppTouchTarget.min,
+                              height: AppTouchTarget.min,
+                              child: Center(
+                                child: Icon(
+                                  Icons.arrow_back_rounded,
+                                  color: AppColors.textPrimary,
+                                  size: 22,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Opacity(
+                              opacity: headerProgress,
+                              child: Text(
+                                item?.event.nama ?? '',
+                                style: AppTextStyles.titleMedium,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          PopupMenuButton<String>(
+                            icon: const Icon(
+                              Icons.more_vert_rounded,
+                              color: AppColors.textPrimary,
+                            ),
+                            color: AppColors.surface,
+                            onSelected: (val) {
+                              if (val == 'report') _handleReportListing();
+                            },
+                            itemBuilder: (ctx) => [
+                              PopupMenuItem(
+                                value: 'report',
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.flag_outlined,
+                                        color: AppColors.urgent, size: 20),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Text('Laporkan listing',
+                                        style: AppTextStyles.bodySmall),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ],
+            ),
+            body: bodyChild,
+            bottomNavigationBar: item != null ? _buildBottomChatBar(item) : null,
           ),
-        ],
-      ),
-      body: _buildBody(item),
-      bottomNavigationBar: item != null ? _buildBottomChatBar(item) : null,
+        );
+      },
+      child: _buildBody(item, topInset + 56),
     );
   }
 
-  Widget _buildBody(ListingItem? item) {
+  Widget _buildBody(ListingItem? item, double topPadding) {
     if (_isLoading && item == null) {
       return const Center(
         child: CircularProgressIndicator(color: AppColors.primary),
@@ -415,8 +506,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     final posterWidth = screenWidth * 0.55;
 
     return SingleChildScrollView(
+      controller: _scrollController,
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenH,
+        topPadding + AppSpacing.sm,
+        AppSpacing.screenH,
+        AppSpacing.xl,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -426,25 +523,20 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             const SizedBox(height: AppSpacing.md),
           ],
 
-          // 2. Poster di tengah (lebar ~55% layar, radius 20)
+          // 2. Poster di tengah (lebar ~55% layar, radius 20, bayangan berlapis)
           Center(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(80),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.hairline),
+                boxShadow: AppElevation.floating,
               ),
               child: EventPoster(
                 title: item.event.nama,
                 posterUrl: item.event.posterUrl,
                 categorySlug: item.event.categorySlug,
                 width: posterWidth,
-                borderRadius: 20,
+                borderRadius: AppRadius.lg,
               ),
             ),
           ),
@@ -499,10 +591,15 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           _buildActionRow(item),
           const SizedBox(height: AppSpacing.lg),
 
-          // 6. StatsCard: Tersedia / Terjual / Tertarik
+          // 6. StatsCard: Tersedia / Terjual / Tertarik (sejajar penuh dengan kartu lain)
           StatsCard(
+            padding: EdgeInsets.zero,
             stats: [
-              StatItem(value: '${item.jumlahTersedia}', label: 'Tersedia'),
+              StatItem(
+                value: '${item.jumlahTersedia}',
+                label: 'Tersedia',
+                highlight: true,
+              ),
               StatItem(value: '${item.jumlahTerjual}', label: 'Terjual'),
               StatItem(value: '${item.tertarik}', label: 'Tertarik'),
             ],
@@ -510,7 +607,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           const SizedBox(height: AppSpacing.md),
 
           // Pintasan ke Halaman Khusus Event
-          InkWell(
+          GestureDetector(
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -520,25 +617,26 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 ),
               );
             },
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            behavior: HitTestBehavior.opaque,
             child: Container(
+              constraints: const BoxConstraints(minHeight: AppTouchTarget.min),
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: 10,
+                horizontal: AppSpacing.lg,
+                vertical: 12,
               ),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(color: AppColors.primary.withAlpha(50)),
+                gradient: AppColors.cardGradient,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.primary.withAlpha(80)),
               ),
               child: Row(
                 children: [
                   const Icon(
                     Icons.confirmation_number_outlined,
-                    size: 16,
+                    size: 18,
                     color: AppColors.primary,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Lihat semua tiket untuk acara ini',
@@ -640,30 +738,41 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       children: [
         // Tombol Favorit
         Expanded(
-          child: OutlinedButton.icon(
-            key: const Key('listing_favorite_button'),
-            onPressed: _isTogglingFavorite ? null : _handleToggleFavorite,
-            icon: Icon(
-              item.isFavorite
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_outline_rounded,
-              color: item.isFavorite ? AppColors.primary : Colors.white,
-              size: 20,
-            ),
-            label: Text(
-              item.isFavorite ? 'Tersimpan' : 'Favorit',
-              style: AppTextStyles.label.copyWith(
-                color: item.isFavorite ? AppColors.primary : Colors.white,
+          child: SizedBox(
+            height: AppTouchTarget.min,
+            child: OutlinedButton.icon(
+              key: const Key('listing_favorite_button'),
+              onPressed: _isTogglingFavorite ? null : _handleToggleFavorite,
+              icon: Icon(
+                item.isFavorite
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_outline_rounded,
+                color: item.isFavorite
+                    ? AppColors.primary
+                    : AppColors.textPrimary,
+                size: 19,
               ),
-            ),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              side: BorderSide(
-                color: item.isFavorite ? AppColors.primary : AppColors.divider,
-                width: 1.5,
+              label: Text(
+                item.isFavorite ? 'Tersimpan' : 'Favorit',
+                style: AppTextStyles.label.copyWith(
+                  color: item.isFavorite
+                      ? AppColors.primary
+                      : AppColors.textPrimary,
+                ),
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: item.isFavorite
+                    ? AppColors.primary.withAlpha(28)
+                    : AppColors.surfaceHigh,
+                side: BorderSide(
+                  color: item.isFavorite
+                      ? AppColors.primary.withAlpha(150)
+                      : AppColors.hairline,
+                  width: 1,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                ),
               ),
             ),
           ),
@@ -671,23 +780,26 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         const SizedBox(width: AppSpacing.md),
         // Tombol Bagikan
         Expanded(
-          child: OutlinedButton.icon(
-            key: const Key('listing_share_button'),
-            onPressed: _handleShare,
-            icon: const Icon(
-              Icons.share_rounded,
-              color: Colors.white,
-              size: 18,
-            ),
-            label: Text(
-              'Bagikan',
-              style: AppTextStyles.label,
-            ),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              side: const BorderSide(color: AppColors.divider, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md),
+          child: SizedBox(
+            height: AppTouchTarget.min,
+            child: OutlinedButton.icon(
+              key: const Key('listing_share_button'),
+              onPressed: _handleShare,
+              icon: const Icon(
+                Icons.share_rounded,
+                color: AppColors.textPrimary,
+                size: 18,
+              ),
+              label: Text(
+                'Bagikan',
+                style: AppTextStyles.label,
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surfaceHigh,
+                side: const BorderSide(color: AppColors.hairline, width: 1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                ),
               ),
             ),
           ),
@@ -706,11 +818,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         Text('Detail Tiket', style: AppTextStyles.titleMedium),
         const SizedBox(height: AppSpacing.sm),
         Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            gradient: AppColors.cardGradient,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.divider, width: 1),
+            border: Border.all(color: AppColors.hairline, width: 1),
           ),
           child: Column(
             children: [
@@ -724,7 +836,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         ? 'Kursi ${item.noKursi}'
                         : 'Seksi standar'),
               ),
-              const Divider(color: AppColors.divider, height: 20),
+              const Divider(color: AppColors.hairline, height: 22),
               _buildDetailRow(
                 'Tipe Tiket',
                 item.tipe == 'digital' ? 'Digital (E-Ticket)' : 'Tiket Fisik',
@@ -732,7 +844,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                   label: item.tipe == 'digital' ? 'Digital' : 'Fisik',
                 ),
               ),
-              const Divider(color: AppColors.divider, height: 20),
+              const Divider(color: AppColors.hairline, height: 22),
               _buildDetailRow(
                 'Jenis Resell',
                 item.jenis == 'last_minute' ? 'Last-Minute' : 'Limited',
@@ -742,12 +854,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       : TicketType.limited,
                 ),
               ),
-              const Divider(color: AppColors.divider, height: 20),
+              const Divider(color: AppColors.hairline, height: 22),
               _buildDetailRow(
                 'Harga per Tiket',
                 _formatPrice(item.harga),
-                valueStyle: AppTextStyles.titleMedium
-                    .copyWith(color: AppColors.primary),
+                valueStyle: AppTextStyles.titleMedium.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               if (hasDiskon) ...[
                 const SizedBox(height: 6),
@@ -763,17 +877,17 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       : null,
                 ),
               ],
-              const Divider(color: AppColors.divider, height: 20),
+              const Divider(color: AppColors.hairline, height: 22),
               _buildDetailRow(
                 'Jumlah',
                 '${item.jumlahTersedia} tiket tersedia (dari total ${item.jumlahTotal})',
               ),
-              const Divider(color: AppColors.divider, height: 20),
+              const Divider(color: AppColors.hairline, height: 22),
               _buildDetailRow(
                 'Opsi Beli',
                 item.satuan ? 'Bisa dibeli satuan' : 'Ambil semua (paket)',
               ),
-              const Divider(color: AppColors.divider, height: 20),
+              const Divider(color: AppColors.hairline, height: 22),
               _buildDetailRow(
                 'Terikat Nama / KTP',
                 item.terikatNama == 'ya'
@@ -782,7 +896,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         ? 'Tidak (bebas pindah tangan)'
                         : 'Tidak tahu'),
               ),
-              const Divider(color: AppColors.divider, height: 20),
+              const Divider(color: AppColors.hairline, height: 22),
               _buildDetailRow(
                 'Serah Terima',
                 _formatSerahTerima(item.serahTerima),
@@ -843,11 +957,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         Text('Lokasi & Jarak', style: AppTextStyles.titleMedium),
         const SizedBox(height: AppSpacing.sm),
         Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            gradient: AppColors.cardGradient,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.divider, width: 1),
+            border: Border.all(color: AppColors.hairline, width: 1),
           ),
           child: Column(
             children: [
@@ -860,14 +974,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 _buildDetailRow('Venue Acara', item.venueNama),
                 if (item.venue?.alamat != null &&
                     item.venue!.alamat!.isNotEmpty) ...[
-                  const Divider(color: AppColors.divider, height: 20),
+                  const Divider(color: AppColors.hairline, height: 22),
                   _buildDetailRow('Alamat', item.venue!.alamat!),
                 ],
-                const Divider(color: AppColors.divider, height: 20),
+                const Divider(color: AppColors.hairline, height: 22),
                 _buildDetailRow('Kota Acara', item.kota),
               ],
               if (item.jarakKm != null) ...[
-                const Divider(color: AppColors.divider, height: 20),
+                const Divider(color: AppColors.hairline, height: 22),
                 _buildDetailRow(
                   'Estimasi Jarak',
                   '${item.jarakKm!.toStringAsFixed(1)} km dari lokasimu',
@@ -890,11 +1004,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         const SizedBox(height: AppSpacing.sm),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            gradient: AppColors.cardGradient,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.divider, width: 1),
+            border: Border.all(color: AppColors.hairline, width: 1),
           ),
           child: Text(
             notes,
@@ -1034,7 +1148,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
 
   Widget _buildSellerProfileSection(ListingItem item) {
     final sellerName = item.seller?.nama ?? 'Penjual';
-    final initial = sellerName.isNotEmpty ? sellerName[0].toUpperCase() : 'P';
     final joinedDate = _formatBergabung(item.seller?.bergabung);
     final updatedDate = _formatRelativeTime(
       item.confirmedAt ?? item.diperbarui ?? item.createdAt,
@@ -1046,22 +1159,18 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         Text('Penjual', style: AppTextStyles.titleMedium),
         const SizedBox(height: AppSpacing.sm),
         Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            gradient: AppColors.cardGradient,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.divider, width: 1),
+            border: Border.all(color: AppColors.hairline, width: 1),
           ),
           child: Row(
             children: [
-              CircleAvatar(
+              UserAvatar(
+                fotoUrl: item.seller?.fotoUrl,
+                nama: sellerName,
                 radius: 24,
-                backgroundColor: AppColors.primary,
-                child: Text(
-                  initial,
-                  style: AppTextStyles.titleMedium
-                      .copyWith(color: AppColors.onPrimary),
-                ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -1080,15 +1189,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
-                      'Bergabung sejak $joinedDate',
-                      style: AppTextStyles.caption
-                          .copyWith(color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Diperbarui $updatedDate',
+                      'Bergabung sejak $joinedDate · Diperbarui $updatedDate',
                       style: AppTextStyles.caption
                           .copyWith(color: AppColors.textSecondary),
                     ),
@@ -1107,20 +1210,20 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.surfaceHigh,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider, width: 1),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.hairline, width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.shield_outlined,
-              color: AppColors.textSecondary, size: 20),
+              color: AppColors.textSecondary, size: 18),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               'Perhatian: Transaksi tiket dilakukan langsung antara pembeli dan penjual. Droptix tidak menyediakan rekening bersama dan transaksi berada di luar tanggung jawab platform.',
               style: AppTextStyles.caption
-                  .copyWith(color: AppColors.textSecondary, height: 1.3),
+                  .copyWith(color: AppColors.textSecondary, height: 1.35),
             ),
           ),
         ],
@@ -1155,44 +1258,42 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenH,
-        12,
-        AppSpacing.screenH,
-        24,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: const Border(
-          top: BorderSide(color: AppColors.divider, width: 1),
+      decoration: const BoxDecoration(
+        color: Color(0xFF141E22),
+        border: Border(
+          top: BorderSide(color: Color(0x12FFFFFF), width: 1),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(50),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PrimaryButton(
-            key: const Key('listing_chat_button'),
-            label: buttonLabel,
-            onPressed: onChatPressed,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenH,
+            12,
+            AppSpacing.screenH,
+            16,
           ),
-          if (helperText != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              helperText,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.caption
-                  .copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PrimaryButton(
+                key: const Key('listing_chat_button'),
+                label: buttonLabel,
+                onPressed: onChatPressed,
+              ),
+              if (helperText != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  helperText,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.caption
+                      .copyWith(color: AppColors.textSecondary),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -52,12 +52,14 @@ class ListingSellerInfo {
     required this.id,
     required this.nama,
     this.username,
+    this.fotoUrl,
     required this.bergabung,
   });
 
   final int id;
   final String nama;
   final String? username;
+  final String? fotoUrl;
   final DateTime? bergabung;
 
   factory ListingSellerInfo.fromJson(Map<String, dynamic> json) {
@@ -65,6 +67,7 @@ class ListingSellerInfo {
       id: (json['id'] as num).toInt(),
       nama: json['nama'] as String,
       username: json['username'] as String?,
+      fotoUrl: json['foto_url'] as String?,
       bergabung: json['bergabung'] is String
           ? DateTime.tryParse(json['bergabung'] as String)
           : null,
