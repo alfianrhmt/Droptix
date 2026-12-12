@@ -503,7 +503,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     }
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final posterWidth = (screenWidth * 0.46).clamp(148.0, 196.0);
+    final posterWidth = screenWidth * 0.55;
     final remaining = item.waktuAcara.difference(DateTime.now());
     final showCountdown = !remaining.isNegative && remaining.inHours < 24;
 
