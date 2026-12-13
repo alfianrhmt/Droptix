@@ -152,10 +152,10 @@ class _AppShellState extends State<AppShell> {
         extendBody: false,
         backgroundColor: Colors.transparent,
         body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 340),
-          reverseDuration: const Duration(milliseconds: 280),
-          switchInCurve: Curves.easeInOutCubic,
-          switchOutCurve: Curves.easeInOutCubic,
+          duration: const Duration(milliseconds: 220),
+          reverseDuration: const Duration(milliseconds: 180),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
           child: KeyedSubtree(
             key: ValueKey<int>(_tabIndex),
             child: body,
