@@ -11,17 +11,19 @@ const AnimationStyle kSheetAnimationStyle = AnimationStyle(
   reverseCurve: Curves.easeInCubic,
 );
 
-/// Transisi halaman halus dan tidak berlebihan:
-/// halaman baru geser tipis dari kanan (6%) + fade bersih, sementara halaman lama
-/// ikut geser sangat tipis ke kiri (-4%) tanpa bayangan/glow bocor.
+/// Transisi halaman Material 3 Shared-Axis Horizontal (2 fase bersih):
+/// - Fase 1 (0–35%): halaman lama geser sangat tipis ke kiri (-4%) sambil fade-out habis.
+/// - Fase 2 (30–100%): halaman baru geser tipis dari kanan (+4%) sambil fade-in masuk.
+/// Karena kedua `AppBackground` tidak saling menumpuk saat semi-transparan,
+/// tidak pernah muncul garis vertikal tepi maupun teks yang bertabrakan.
 class _SubtleGlidePageTransitionsBuilder extends PageTransitionsBuilder {
   const _SubtleGlidePageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 260);
+  Duration get transitionDuration => const Duration(milliseconds: 280);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 220);
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 240);
 
   @override
   Widget buildTransitions<T>(
@@ -31,34 +33,39 @@ class _SubtleGlidePageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final primaryCurve = CurvedAnimation(
+    // Fase masuk halaman baru (mulai tepat setelah halaman lama selesai memudar)
+    final inCurve = CurvedAnimation(
       parent: animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: const Interval(0.35, 1.0, curve: Curves.easeOutCubic),
+      reverseCurve: const Interval(0.0, 0.35, curve: Curves.easeInCubic),
     );
-    final secondaryCurve = CurvedAnimation(
-      parent: secondaryAnimation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
-
-    final incomingSlide = Tween<Offset>(
-      begin: const Offset(0.06, 0.0),
+    final inSlide = Tween<Offset>(
+      begin: const Offset(0.04, 0.0),
       end: Offset.zero,
-    ).animate(primaryCurve);
+    ).animate(inCurve);
 
-    final outgoingSlide = Tween<Offset>(
+    // Fase keluar halaman lama (geser tipis ke kiri sambil memudar habis)
+    final outCurve = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: const Interval(0.0, 0.35, curve: Curves.easeInCubic),
+      reverseCurve: const Interval(0.35, 1.0, curve: Curves.easeOutCubic),
+    );
+    final outOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(outCurve);
+    final outSlide = Tween<Offset>(
       begin: Offset.zero,
       end: const Offset(-0.04, 0.0),
-    ).animate(secondaryCurve);
+    ).animate(outCurve);
 
-    return SlideTransition(
-      position: outgoingSlide,
-      child: FadeTransition(
-        opacity: primaryCurve,
-        child: SlideTransition(
-          position: incomingSlide,
-          child: child,
+    return FadeTransition(
+      opacity: outOpacity,
+      child: SlideTransition(
+        position: outSlide,
+        child: FadeTransition(
+          opacity: inCurve,
+          child: SlideTransition(
+            position: inSlide,
+            child: child,
+          ),
         ),
       ),
     );

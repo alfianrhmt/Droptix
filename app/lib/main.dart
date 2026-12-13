@@ -86,6 +86,10 @@ class _DroptixAppState extends State<DroptixApp> {
             title: 'Droptix',
             debugShowCheckedModeBanner: false,
             theme: buildAppTheme(),
+            builder: (context, child) => ColoredBox(
+              color: AppColors.bg,
+              child: child ?? const SizedBox.shrink(),
+            ),
             home: const AppShell(),
           ),
         ),
