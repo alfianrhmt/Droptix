@@ -426,11 +426,19 @@ class _SellScreenState extends State<SellScreen> {
     }
   }
 
+  bool get _isVoucher => _selectedEvent?.category.isVoucher ?? false;
+
   String get _effectiveCity {
-    if (_useCustomVenue) return _cityController.text.trim();
-    return _selectedVenue?.kota ??
+    if (_useCustomVenue) {
+      final manual = _cityController.text.trim();
+      if (manual.isNotEmpty) return manual;
+      return _isVoucher ? 'Nasional' : '';
+    }
+    final resolved = _selectedVenue?.kota ??
         _selectedEvent?.venue?.kota ??
         _cityController.text.trim();
+    if (resolved.isNotEmpty) return resolved;
+    return _isVoucher ? 'Nasional' : '';
   }
 
   DateTime get _effectiveWaktuAcara {
@@ -464,9 +472,10 @@ class _SellScreenState extends State<SellScreen> {
           if (requiresVenueInSell && !_useCustomVenue && _selectedVenue == null) {
             error = 'Pilih venue untuk kategori ${cat.nama}.';
           } else if (_useCustomVenue &&
+              !cat.isVoucher &&
               _customVenueController.text.trim().isEmpty) {
             error = 'Nama venue wajib diisi.';
-          } else if (_effectiveCity.isEmpty) {
+          } else if (!cat.isVoucher && _effectiveCity.isEmpty) {
             error = 'Kota acara wajib diisi.';
           } else if (requiresDateInSell && _selectedDate == null) {
             error = isBioskop
@@ -548,11 +557,25 @@ class _SellScreenState extends State<SellScreen> {
     final seksi = _seksiController.text.trim();
     final catatan = _catatanController.text.trim();
 
+    final customVenue = _customVenueController.text.trim();
+    final String? resolvedVenueTeks;
+    if (_useCustomVenue) {
+      resolvedVenueTeks = customVenue.isNotEmpty
+          ? customVenue
+          : (_isVoucher ? 'Online / Nasional' : null);
+    } else if (_selectedVenue == null &&
+        (_isVoucher || _selectedEvent!.category.slug == 'hiburan-lain')) {
+      resolvedVenueTeks =
+          _isVoucher ? 'Online / Nasional' : 'Lokasi Fleksibel';
+    } else {
+      resolvedVenueTeks = null;
+    }
+
     return {
       'event_id': _selectedEvent!.id,
       'venue_id': _useCustomVenue ? null : _selectedVenue?.id,
-      'venue_teks': _useCustomVenue ? _customVenueController.text.trim() : null,
-      'kota': _effectiveCity,
+      'venue_teks': resolvedVenueTeks,
+      'kota': _effectiveCity.isNotEmpty ? _effectiveCity : 'Nasional',
       'waktu_acara': _effectiveWaktuAcara.toUtc().toIso8601String(),
       'jenis': _jenis,
       'tipe': _tipe,
@@ -829,7 +852,7 @@ class _SellScreenState extends State<SellScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Event', style: AppTextStyles.label),
+        Text(_isVoucher ? 'Voucher / Brand' : 'Event', style: AppTextStyles.label),
         const SizedBox(height: AppSpacing.xs),
         InkWell(
           onTap: _pickEvent,
@@ -1018,7 +1041,9 @@ class _SellScreenState extends State<SellScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    requiresVenue ? 'Venue (wajib)' : 'Venue (opsional)',
+                    _isVoucher
+                        ? 'Merchant / Lokasi (opsional)'
+                        : (requiresVenue ? 'Venue (wajib)' : 'Venue (opsional)'),
                     style: AppTextStyles.label,
                   ),
                 ),
@@ -1030,7 +1055,9 @@ class _SellScreenState extends State<SellScreen> {
                     });
                   },
                   child: Text(
-                    _useCustomVenue ? 'Pilih dari daftar' : 'Venue lainnya',
+                    _useCustomVenue
+                        ? 'Pilih dari daftar'
+                        : (_isVoucher ? 'Isi nama merchant' : 'Venue lainnya'),
                     style: AppTextStyles.caption
                         .copyWith(color: AppColors.primary),
                   ),
@@ -1041,14 +1068,20 @@ class _SellScreenState extends State<SellScreen> {
             if (_useCustomVenue) ...[
               AppTextField(
                 controller: _customVenueController,
-                label: 'Nama venue manual',
-                hintText: 'Mis. Gelora Bung Tomo',
+                label: _isVoucher
+                    ? 'Nama merchant / hotel / platform'
+                    : 'Nama venue manual',
+                hintText: _isVoucher
+                    ? 'Mis. JW Marriott, Online'
+                    : 'Mis. Gelora Bung Tomo',
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 controller: _cityController,
-                label: 'Kota acara',
-                hintText: 'Contoh: Surabaya',
+                label: _isVoucher ? 'Kota penukaran (opsional)' : 'Kota acara',
+                hintText: _isVoucher
+                    ? 'Mis. Surabaya atau Nasional'
+                    : 'Contoh: Surabaya',
               ),
             ] else ...[
               InkWell(
@@ -1082,7 +1115,9 @@ class _SellScreenState extends State<SellScreen> {
                         child: Text(
                           _selectedVenue != null
                               ? '${_selectedVenue!.nama} (${_selectedVenue!.kota})'
-                              : 'Cari atau pilih venue...',
+                              : (_isVoucher
+                                  ? 'Online / Nasional (ketuk ubah)'
+                                  : 'Cari atau pilih venue...'),
                           style: AppTextStyles.body.copyWith(
                             color: _selectedVenue != null
                                 ? AppColors.textPrimary
@@ -1112,11 +1147,13 @@ class _SellScreenState extends State<SellScreen> {
             children: [
               Expanded(
                 child: Text(
-                  hasEventDates
-                      ? 'Tanggal acara'
-                      : (requiresDate
-                          ? 'Tanggal acara (wajib)'
-                          : 'Tanggal acara (opsional)'),
+                  _isVoucher
+                      ? 'Masa berlaku / expired (opsional)'
+                      : (hasEventDates
+                          ? 'Tanggal acara'
+                          : (requiresDate
+                              ? 'Tanggal acara (wajib)'
+                              : 'Tanggal acara (opsional)')),
                   style: AppTextStyles.label,
                 ),
               ),
@@ -1218,9 +1255,11 @@ class _SellScreenState extends State<SellScreen> {
                     ),
                     label: Text(
                       _selectedDate == null
-                          ? (requiresDate
-                              ? 'Pilih tanggal acara (wajib)'
-                              : 'Pilih tanggal acara (opsional)')
+                          ? (_isVoucher
+                              ? 'Pilih tanggal kedaluwarsa (opsional)'
+                              : (requiresDate
+                                  ? 'Pilih tanggal acara (wajib)'
+                                  : 'Pilih tanggal acara (opsional)'))
                           : _formatIndoDate(_selectedDate!),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -1257,6 +1296,7 @@ class _SellScreenState extends State<SellScreen> {
               ],
             ),
           ],
+          if (!_isVoucher) ...[
           const SizedBox(height: AppSpacing.md),
 
           // Section Jam
@@ -1344,6 +1384,7 @@ class _SellScreenState extends State<SellScreen> {
               ],
             ],
           ),
+          ],
         ],
       ],
     );
@@ -1393,12 +1434,18 @@ class _SellScreenState extends State<SellScreen> {
         const SizedBox(height: AppSpacing.md),
         AppTextField(
           controller: _seksiController,
-          label: 'Kategori, seksi, atau posisi kursi (opsional)',
-          hintText: 'Mis. CAT 1, Festival A, E12',
+          label: _isVoucher
+              ? 'Nominal / varian voucher (opsional)'
+              : 'Kategori, seksi, atau posisi kursi (opsional)',
+          hintText: _isVoucher
+              ? 'Mis. Rp 100.000, Deluxe Room'
+              : 'Mis. CAT 1, Festival A, E12',
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Isi informasi tambahan sesuai jenis tiket Anda, seperti kelas tiket, gate/tribun, studio bioskop, atau nomor kursi (opsional).',
+          _isVoucher
+              ? 'Isi nominal saldo, tipe kamar hotel, atau syarat penukaran voucher (opsional).'
+              : 'Isi informasi tambahan sesuai jenis tiket Anda, seperti kelas tiket, gate/tribun, studio bioskop, atau nomor kursi (opsional).',
           style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
         ),
       ],
@@ -1778,9 +1825,13 @@ class _SellScreenState extends State<SellScreen> {
   }
 
   Widget _buildPreview() {
+    final customVenue = _customVenueController.text.trim();
     final venueName = _useCustomVenue
-        ? _customVenueController.text.trim()
-        : (_selectedVenue?.nama ?? '-');
+        ? (customVenue.isNotEmpty
+            ? customVenue
+            : (_isVoucher ? 'Online / Nasional' : '-'))
+        : (_selectedVenue?.nama ??
+            (_isVoucher ? 'Online / Nasional' : 'Lokasi Fleksibel'));
     final harga = int.tryParse(_hargaController.text.trim()) ?? 0;
 
     return Container(
@@ -1821,10 +1872,14 @@ class _SellScreenState extends State<SellScreen> {
                     const SizedBox(height: 2),
                     Text(
                       _selectedDate != null
-                          ? (_selectedTime != null
-                              ? _formatDateTime(_effectiveWaktuAcara)
-                              : '${_formatIndoDate(_selectedDate!)} • Bebas Jam')
-                          : 'Tiket Fleksibel / Open Date (Berlaku 30 hari)',
+                          ? (_isVoucher
+                              ? 'Berlaku s/d ${_formatIndoDate(_selectedDate!)}'
+                              : (_selectedTime != null
+                                  ? _formatDateTime(_effectiveWaktuAcara)
+                                  : '${_formatIndoDate(_selectedDate!)} • Bebas Jam'))
+                          : (_isVoucher
+                              ? 'Voucher Fleksibel (Berlaku 30 hari)'
+                              : 'Tiket Fleksibel / Open Date (Berlaku 30 hari)'),
                       style: AppTextStyles.caption
                           .copyWith(color: AppColors.primary),
                     ),
@@ -1839,7 +1894,10 @@ class _SellScreenState extends State<SellScreen> {
             '${_jenis == 'last_minute' ? 'Last-Minute' : 'Limited'} • ${_tipe == 'digital' ? 'Digital' : 'Fisik'}',
           ),
           if (_seksiController.text.trim().isNotEmpty)
-            _PreviewRow('Kategori / Kursi', _seksiController.text.trim()),
+            _PreviewRow(
+              _isVoucher ? 'Nominal / Varian' : 'Kategori / Kursi',
+              _seksiController.text.trim(),
+            ),
           _PreviewRow(
             'Harga per tiket',
             _formatRupiah(harga),

@@ -893,6 +893,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
   Widget build(BuildContext context) {
     final requiresVenue = _selectedCategory?.requiresVenue ?? false;
     final requiresDate = _selectedCategory?.requiresDate ?? false;
+    final isVoucher = _selectedCategory?.isVoucher ?? false;
 
     return SingleChildScrollView(
       child: Column(
@@ -930,7 +931,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Tambah event baru',
+                  isVoucher ? 'Tambah voucher baru' : 'Tambah event baru',
                   style: AppTextStyles.titleMedium,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -979,12 +980,16 @@ class _CreateEventFormState extends State<_CreateEventForm> {
           ],
           AppTextField(
             controller: _nameController,
-            label: 'Nama event',
-            hintText: 'Mis. Pestapora 2026',
+            label: isVoucher ? 'Nama voucher / brand' : 'Nama event',
+            hintText: isVoucher
+                ? 'Mis. Steam Wallet, Voucher Hotel'
+                : 'Mis. Pestapora 2026',
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            requiresVenue ? 'Venue (wajib)' : 'Venue (opsional)',
+            isVoucher
+                ? 'Merchant / Lokasi (opsional)'
+                : (requiresVenue ? 'Venue (wajib)' : 'Venue (opsional)'),
             style: AppTextStyles.label,
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -1019,7 +1024,9 @@ class _CreateEventFormState extends State<_CreateEventForm> {
                     child: Text(
                       _selectedVenue != null
                           ? '${_selectedVenue!.nama} (${_selectedVenue!.kota})'
-                          : 'Cari atau pilih venue...',
+                          : (isVoucher
+                              ? 'Online / Nasional (opsional)'
+                              : 'Cari atau pilih venue...'),
                       style: AppTextStyles.body.copyWith(
                         color: _selectedVenue != null
                             ? AppColors.textPrimary
@@ -1041,9 +1048,11 @@ class _CreateEventFormState extends State<_CreateEventForm> {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            requiresDate
-                ? 'Tanggal acara (wajib)'
-                : 'Tanggal acara (opsional)',
+            isVoucher
+                ? 'Masa berlaku / expired (opsional)'
+                : (requiresDate
+                    ? 'Tanggal acara (wajib)'
+                    : 'Tanggal acara (opsional)'),
             style: AppTextStyles.label,
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -1052,9 +1061,11 @@ class _CreateEventFormState extends State<_CreateEventForm> {
               onPressed: _addDate,
               icon: const Icon(Icons.calendar_today_rounded, size: 18),
               label: Text(
-                requiresDate
-                    ? 'Pilih tanggal acara (bisa multi tanggal)'
-                    : 'Pilih tanggal acara (opsional)',
+                isVoucher
+                    ? 'Pilih tanggal kedaluwarsa (opsional)'
+                    : (requiresDate
+                        ? 'Pilih tanggal acara (bisa multi tanggal)'
+                        : 'Pilih tanggal acara (opsional)'),
               ),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, AppTouchTarget.min),
@@ -1132,7 +1143,9 @@ class _CreateEventFormState extends State<_CreateEventForm> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Poster event (2:3)',
+                        isVoucher
+                            ? 'Gambar voucher (2:3)'
+                            : 'Poster event (2:3)',
                         style: AppTextStyles.label,
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -1196,7 +1209,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
           ),
           const SizedBox(height: AppSpacing.md),
           PrimaryButton(
-            label: 'Simpan Event',
+            label: isVoucher ? 'Simpan Voucher' : 'Simpan Event',
             isLoading: _submitting,
             onPressed: () => _submit(),
           ),

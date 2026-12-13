@@ -725,17 +725,12 @@ function createListingsRouter(
         );
       }
 
-      validateHandoverAndLocation({
-        tipe: body.tipe,
-        serahTerima: body.serah_terima,
-        lokasiPenjualKota: body.lokasi_penjual_kota,
-        venueId: body.venue_id,
-        venueTeks: body.venue_teks,
-        kota: body.kota,
-      });
-
       const eventRes = await db.query(
-        'SELECT id, hidden FROM events WHERE id = $1 LIMIT 1',
+        `SELECT e.id, e.hidden, c.slug AS category_slug
+         FROM events e
+         JOIN categories c ON c.id = e.category_id
+         WHERE e.id = $1
+         LIMIT 1`,
         [body.event_id]
       );
       const eventRow = eventRes.rows[0];
@@ -746,6 +741,37 @@ function createListingsRouter(
           ])
         );
       }
+
+      const flexibleVenueSlugs = new Set(['voucher', 'hiburan-lain']);
+      const isVoucherCategory = eventRow.category_slug === 'voucher';
+      let resolvedVenueTeks =
+        body.venue_teks && body.venue_teks.trim().length > 0
+          ? body.venue_teks.trim()
+          : null;
+      let resolvedInputKota =
+        body.kota && body.kota.trim().length > 0 ? body.kota.trim() : null;
+
+      if (
+        flexibleVenueSlugs.has(eventRow.category_slug) &&
+        !body.venue_id &&
+        !resolvedVenueTeks
+      ) {
+        resolvedVenueTeks = isVoucherCategory
+          ? 'Online / Nasional'
+          : 'Lokasi Fleksibel';
+        if (!resolvedInputKota) {
+          resolvedInputKota = isVoucherCategory ? 'Nasional' : req.user.kota;
+        }
+      }
+
+      validateHandoverAndLocation({
+        tipe: body.tipe,
+        serahTerima: body.serah_terima,
+        lokasiPenjualKota: body.lokasi_penjual_kota,
+        venueId: body.venue_id,
+        venueTeks: resolvedVenueTeks,
+        kota: resolvedInputKota,
+      });
 
       let venueRow = null;
       if (body.venue_id) {
@@ -763,7 +789,7 @@ function createListingsRouter(
         }
       }
 
-      const resolvedKota = (body.kota && body.kota.trim()) || venueRow?.kota;
+      const resolvedKota = resolvedInputKota || venueRow?.kota;
       const { refLat, refLng } = computeRefCoordinates({
         tipe: body.tipe,
         lokasiPenjualLat: body.lokasi_penjual_lat,
@@ -786,7 +812,7 @@ function createListingsRouter(
           req.user.id,
           body.event_id,
           body.venue_id ?? null,
-          body.venue_teks ?? null,
+          body.venue_id ? null : resolvedVenueTeks,
           body.waktu_acara,
           body.harga,
         ]
@@ -818,7 +844,7 @@ function createListingsRouter(
           body.event_id,
           req.user.id,
           body.venue_id ?? null,
-          body.venue_id ? null : body.venue_teks,
+          body.venue_id ? null : resolvedVenueTeks,
           resolvedKota,
           body.waktu_acara,
           body.jenis,

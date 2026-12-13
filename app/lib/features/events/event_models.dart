@@ -17,6 +17,8 @@ class EventCategory {
   final String ikon;
   final int urutan;
 
+  bool get isVoucher => slug == 'voucher';
+
   bool get requiresVenue =>
       slug == 'konser-festival' || slug == 'olahraga';
 

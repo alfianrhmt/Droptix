@@ -147,9 +147,23 @@ function createListingsMockDb() {
         return { rows: u ? [u] : [] };
       }
 
-      if (q.startsWith('SELECT id, hidden FROM events WHERE id = $1')) {
+      if (
+        q.startsWith('SELECT id, hidden FROM events WHERE id = $1') ||
+        (q.includes('SELECT e.id, e.hidden, c.slug AS category_slug') &&
+          q.includes('FROM events e'))
+      ) {
         const e = events.find((x) => x.id === params[0]);
-        return { rows: e ? [{ id: e.id, hidden: e.hidden }] : [] };
+        if (!e) return { rows: [] };
+        const c = categories.find((x) => x.id === e.category_id);
+        return {
+          rows: [
+            {
+              id: e.id,
+              hidden: e.hidden,
+              category_slug: c ? c.slug : 'konser-festival',
+            },
+          ],
+        };
       }
 
       if (q.startsWith('SELECT id, nama, kota, lat, lng FROM venues WHERE id = $1')) {
