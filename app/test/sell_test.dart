@@ -316,7 +316,7 @@ void main() {
 
     // Pratinjau & Posting
     expect(find.text('Pratinjau Listing'), findsOneWidget);
-    expect(find.text('Rp 450000'), findsOneWidget);
+    expect(find.text('Rp 450.000'), findsOneWidget);
     await tester.tap(find.text('Posting Tiket'));
     await tester.pumpAndSettle();
 

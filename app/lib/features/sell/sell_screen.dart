@@ -246,6 +246,10 @@ class _SellScreenState extends State<SellScreen> {
       builder: (dlgCtx) => StatefulBuilder(
         builder: (context, setDlgState) => AlertDialog(
           backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            side: const BorderSide(color: AppColors.hairline),
+          ),
           title: Text('Tambah Venue Baru', style: AppTextStyles.titleMedium),
           content: SingleChildScrollView(
             child: Column(
@@ -632,8 +636,6 @@ class _SellScreenState extends State<SellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final progress = (_step + 1) / 6;
-
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
@@ -661,25 +663,37 @@ class _SellScreenState extends State<SellScreen> {
                     children: [
                       Row(
                         children: [
-                          IconButton(
-                            onPressed: _submitting
-                                ? null
-                                : () {
-                                    if (_step > 0) {
-                                      _prevStep();
-                                    } else {
-                                      Navigator.of(context).maybePop();
-                                    }
-                                  },
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            color: AppColors.textPrimary,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 40,
-                              minHeight: 40,
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceHigh,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: AppColors.hairline),
+                            ),
+                            child: IconButton(
+                              onPressed: _submitting
+                                  ? null
+                                  : () {
+                                      if (_step > 0) {
+                                        _prevStep();
+                                      } else {
+                                        Navigator.of(context).maybePop();
+                                      }
+                                    },
+                              icon: const Icon(
+                                Icons.arrow_back_rounded,
+                                size: 20,
+                              ),
+                              color: AppColors.textPrimary,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 40,
+                                minHeight: 40,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.xs),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -695,8 +709,9 @@ class _SellScreenState extends State<SellScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     _stepTitles[_step],
-                                    style: AppTextStyles.bodySmall
-                                        .copyWith(color: AppColors.textSecondary),
+                                    style: AppTextStyles.caption.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
@@ -705,18 +720,8 @@ class _SellScreenState extends State<SellScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 6,
-                          backgroundColor: AppColors.surfaceHigh,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppColors.primary,
-                          ),
-                        ),
-                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _StepProgressBar(currentStep: _step, totalSteps: 6),
                     ],
                   ),
                 ),
@@ -731,10 +736,16 @@ class _SellScreenState extends State<SellScreen> {
                     child: _buildStepBody(),
                   ),
                 ),
-                Padding(
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.bg.withValues(alpha: 0.94),
+                    border: const Border(
+                      top: BorderSide(color: AppColors.hairline),
+                    ),
+                  ),
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.screenH,
-                    AppSpacing.xs,
+                    AppSpacing.sm,
                     AppSpacing.screenH,
                     AppSpacing.md,
                   ),
@@ -742,12 +753,38 @@ class _SellScreenState extends State<SellScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_stepError != null) ...[
-                        Text(
-                          _stepError!,
-                          style:
-                              AppTextStyles.bodySmall.copyWith(color: AppColors.urgent),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xs,
+                          ),
+                          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          decoration: BoxDecoration(
+                            color: AppColors.urgent.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            border: Border.all(
+                              color: AppColors.urgent.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                size: 16,
+                                color: AppColors.urgent,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Expanded(
+                                child: Text(
+                                  _stepError!,
+                                  style: AppTextStyles.caption.copyWith(
+                                    color: AppColors.urgent,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: AppSpacing.sm),
                       ],
                       PrimaryButton(
                         label: _step < 5 ? 'Lanjut' : 'Posting Tiket',
@@ -795,18 +832,35 @@ class _SellScreenState extends State<SellScreen> {
         const SizedBox(height: AppSpacing.xs),
         InkWell(
           onTap: _pickEvent,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.surfaceHigh,
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              gradient: AppColors.cardGradient,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(
+                color: _selectedEvent != null
+                    ? AppColors.outlineTeal
+                    : AppColors.hairline,
+              ),
+              boxShadow: AppElevation.floating,
             ),
             child: _selectedEvent == null
                 ? Row(
                     children: [
-                      const Icon(Icons.search_rounded,
-                          color: AppColors.primary),
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: const Icon(
+                          Icons.search_rounded,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
@@ -825,8 +879,8 @@ class _SellScreenState extends State<SellScreen> {
                         title: _selectedEvent!.nama,
                         posterUrl: _selectedEvent!.posterUrl,
                         categorySlug: _selectedEvent!.category.slug,
-                        width: 44,
-                        borderRadius: AppRadius.sm,
+                        width: 48,
+                        borderRadius: AppRadius.md,
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -838,6 +892,7 @@ class _SellScreenState extends State<SellScreen> {
                               style: AppTextStyles.body
                                   .copyWith(fontWeight: FontWeight.w600),
                             ),
+                            const SizedBox(height: 2),
                             Text(
                               _selectedEvent!.category.nama,
                               style: AppTextStyles.caption
@@ -854,12 +909,29 @@ class _SellScreenState extends State<SellScreen> {
         ),
         if (_selectedEvent == null) ...[
           const SizedBox(height: AppSpacing.lg),
-          Center(
-            child: Text(
-              'Pilih event terlebih dahulu untuk mengisi detail tiket.',
-              style: AppTextStyles.caption
-                  .copyWith(color: AppColors.textSecondary),
-              textAlign: TextAlign.center,
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceHigh.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Pilih event terlebih dahulu untuk mengisi detail tiket.',
+                    style: AppTextStyles.caption
+                        .copyWith(color: AppColors.textSecondary),
+                  ),
+                ),
+              ],
             ),
           ),
         ] else ...[
@@ -899,14 +971,25 @@ class _SellScreenState extends State<SellScreen> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.surfaceHigh,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(color: AppColors.primary.withAlpha(50)),
+                gradient: AppColors.cardGradient,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.outlineTeal),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.location_on_rounded,
-                      color: AppColors.primary, size: 24),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: const Icon(
+                      Icons.location_on_rounded,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                  ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Column(
@@ -976,12 +1059,12 @@ class _SellScreenState extends State<SellScreen> {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceHigh,
+                    gradient: AppColors.cardGradient,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
                       color: _selectedVenue != null
-                          ? AppColors.primary.withAlpha(80)
-                          : AppColors.divider,
+                          ? AppColors.outlineTeal
+                          : AppColors.hairline,
                     ),
                   ),
                   child: Row(
@@ -1087,17 +1170,19 @@ class _SellScreenState extends State<SellScreen> {
                           parsed != null ? _formatIndoDate(parsed) : dStr,
                         ),
                         selected: isSelected,
+                        showCheckmark: false,
                         backgroundColor: AppColors.surfaceHigh,
-                        selectedColor: AppColors.primary,
+                        selectedColor: AppColors.primary.withValues(alpha: 0.14),
                         labelStyle: AppTextStyles.bodySmall.copyWith(
                           color: isSelected
-                              ? AppColors.onPrimary
+                              ? AppColors.primary
                               : AppColors.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                         side: BorderSide(
-                          color:
-                              isSelected ? AppColors.primary : AppColors.divider,
+                          color: isSelected
+                              ? AppColors.outlineTeal
+                              : AppColors.hairline,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppRadius.full),
@@ -1123,7 +1208,13 @@ class _SellScreenState extends State<SellScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _pickCustomDate,
-                    icon: const Icon(Icons.calendar_today_rounded, size: 18),
+                    icon: Icon(
+                      Icons.calendar_today_rounded,
+                      size: 18,
+                      color: _selectedDate != null
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
                     label: Text(
                       _selectedDate == null
                           ? (requiresDate
@@ -1133,8 +1224,15 @@ class _SellScreenState extends State<SellScreen> {
                     ),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, AppTouchTarget.min),
-                      foregroundColor: AppColors.textPrimary,
-                      side: const BorderSide(color: AppColors.divider),
+                      backgroundColor: AppColors.surfaceHigh,
+                      foregroundColor: _selectedDate != null
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                      side: BorderSide(
+                        color: _selectedDate != null
+                            ? AppColors.outlineTeal
+                            : AppColors.hairline,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
@@ -1198,7 +1296,13 @@ class _SellScreenState extends State<SellScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _pickTime,
-                  icon: const Icon(Icons.access_time_rounded, size: 18),
+                  icon: Icon(
+                    Icons.access_time_rounded,
+                    size: 18,
+                    color: _selectedTime != null
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
+                  ),
                   label: Text(
                     _selectedTime == null
                         ? (requiresTime
@@ -1208,8 +1312,15 @@ class _SellScreenState extends State<SellScreen> {
                   ),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, AppTouchTarget.min),
-                    foregroundColor: AppColors.textPrimary,
-                    side: const BorderSide(color: AppColors.divider),
+                    backgroundColor: AppColors.surfaceHigh,
+                    foregroundColor: _selectedTime != null
+                        ? AppColors.textPrimary
+                        : AppColors.textSecondary,
+                    side: BorderSide(
+                      color: _selectedTime != null
+                          ? AppColors.outlineTeal
+                          : AppColors.hairline,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
@@ -1244,6 +1355,7 @@ class _SellScreenState extends State<SellScreen> {
         Text('Jenis resell', style: AppTextStyles.label),
         const SizedBox(height: AppSpacing.xs),
         _OptionCard(
+          icon: Icons.local_fire_department_rounded,
           title: 'Limited',
           subtitle:
               'Tiket kategori langka atau sold out di platform resmi, banyak dicari pembeli',
@@ -1252,6 +1364,7 @@ class _SellScreenState extends State<SellScreen> {
         ),
         const SizedBox(height: AppSpacing.sm),
         _OptionCard(
+          icon: Icons.bolt_rounded,
           title: 'Last-Minute',
           subtitle:
               'Jual kilat mendekati hari acara, pasang harga bersaing agar cepat laku sebelum hangus',
@@ -1262,6 +1375,7 @@ class _SellScreenState extends State<SellScreen> {
         Text('Tipe tiket', style: AppTextStyles.label),
         const SizedBox(height: AppSpacing.xs),
         _OptionCard(
+          icon: Icons.qr_code_2_rounded,
           title: 'Digital (E-Ticket)',
           subtitle: 'Dikirim lewat transfer e-ticket / PDF / QR',
           selected: _tipe == 'digital',
@@ -1269,6 +1383,7 @@ class _SellScreenState extends State<SellScreen> {
         ),
         const SizedBox(height: AppSpacing.sm),
         _OptionCard(
+          icon: Icons.confirmation_number_outlined,
           title: 'Fisik',
           subtitle: 'Gelang atau tiket cetak (COD / ekspedisi)',
           selected: _tipe == 'fisik',
@@ -1315,13 +1430,20 @@ class _SellScreenState extends State<SellScreen> {
             vertical: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: AppColors.surfaceHigh,
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            gradient: AppColors.cardGradient,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.hairline),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('$_jumlahTotal tiket', style: AppTextStyles.titleMedium),
+              Text(
+                '$_jumlahTotal tiket',
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               Row(
                 children: [
                   IconButton(
@@ -1342,16 +1464,27 @@ class _SellScreenState extends State<SellScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _satuan,
-          onChanged: (v) => setState(() => _satuan = v),
-          activeThumbColor: AppColors.primary,
-          title: Text('Bisa beli satuan', style: AppTextStyles.body),
-          subtitle: Text(
-            'Matikan jika pembeli wajib mengambil semua tiket sekaligus.',
-            style:
-                AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            gradient: AppColors.cardGradient,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _satuan,
+            onChanged: (v) => setState(() => _satuan = v),
+            activeThumbColor: AppColors.primary,
+            title: Text('Bisa beli satuan', style: AppTextStyles.label),
+            subtitle: Text(
+              'Matikan jika pembeli wajib mengambil semua tiket sekaligus.',
+              style: AppTextStyles.caption
+                  .copyWith(color: AppColors.textSecondary),
+            ),
           ),
         ),
       ],
@@ -1365,7 +1498,8 @@ class _SellScreenState extends State<SellScreen> {
         Text('Apakah tiket terikat nama?', style: AppTextStyles.label),
         const SizedBox(height: AppSpacing.xs),
         Wrap(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
           children: [
             _ChoicePill(
               label: 'Tidak',
@@ -1391,46 +1525,87 @@ class _SellScreenState extends State<SellScreen> {
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.surfaceHigh,
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              gradient: AppColors.cardGradient,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: AppColors.outlineTeal),
             ),
-            child: Text(
-              'Transfer E-Ticket (otomatis untuk tiket digital)',
-              style: AppTextStyles.bodySmall,
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: const Icon(
+                    Icons.qr_code_2_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Transfer E-Ticket (otomatis untuk tiket digital)',
+                    style: AppTextStyles.bodySmall,
+                  ),
+                ),
+              ],
             ),
           )
         else ...[
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _serahTerimaFisik.contains('cod'),
-            activeColor: AppColors.primary,
-            title: Text('COD (ketemuan langsung)', style: AppTextStyles.body),
-            onChanged: (v) {
-              setState(() {
-                if (v == true) {
-                  _serahTerimaFisik.add('cod');
-                } else {
-                  _serahTerimaFisik.remove('cod');
-                }
-              });
-            },
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              gradient: AppColors.cardGradient,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Column(
+              children: [
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _serahTerimaFisik.contains('cod'),
+                  activeColor: AppColors.primary,
+                  checkColor: AppColors.onPrimary,
+                  title: Text('COD (ketemuan langsung)',
+                      style: AppTextStyles.bodySmall),
+                  onChanged: (v) {
+                    setState(() {
+                      if (v == true) {
+                        _serahTerimaFisik.add('cod');
+                      } else {
+                        _serahTerimaFisik.remove('cod');
+                      }
+                    });
+                  },
+                ),
+                const Divider(height: 1, color: AppColors.hairline),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _serahTerimaFisik.contains('ekspedisi'),
+                  activeColor: AppColors.primary,
+                  checkColor: AppColors.onPrimary,
+                  title: Text('Ekspedisi / kurir',
+                      style: AppTextStyles.bodySmall),
+                  onChanged: (v) {
+                    setState(() {
+                      if (v == true) {
+                        _serahTerimaFisik.add('ekspedisi');
+                      } else {
+                        _serahTerimaFisik.remove('ekspedisi');
+                      }
+                    });
+                  },
+                ),
+              ],
+            ),
           ),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _serahTerimaFisik.contains('ekspedisi'),
-            activeColor: AppColors.primary,
-            title: Text('Ekspedisi / kurir', style: AppTextStyles.body),
-            onChanged: (v) {
-              setState(() {
-                if (v == true) {
-                  _serahTerimaFisik.add('ekspedisi');
-                } else {
-                  _serahTerimaFisik.remove('ekspedisi');
-                }
-              });
-            },
-          ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           AppTextField(
             controller: _lokasiPenjualController,
             label: 'Kota lokasi penjual (untuk tiket fisik)',
@@ -1506,7 +1681,7 @@ class _SellScreenState extends State<SellScreen> {
                   width: 88,
                   height: 88,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceHigh,
+                    color: AppColors.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(color: AppColors.outlineTeal),
                   ),
@@ -1521,13 +1696,21 @@ class _SellScreenState extends State<SellScreen> {
                             ),
                           ),
                         )
-                      : const Column(
+                      : Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.add_photo_alternate_outlined,
-                                color: AppColors.primary),
-                            SizedBox(height: 4),
-                            Text('Tambah', style: TextStyle(fontSize: 12)),
+                            const Icon(
+                              Icons.add_photo_alternate_outlined,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Tambah',
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ],
                         ),
                 ),
@@ -1535,56 +1718,62 @@ class _SellScreenState extends State<SellScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        Material(
-          color: AppColors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            side: const BorderSide(color: AppColors.divider),
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            gradient: AppColors.cardGradient,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.hairline),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: _izinkanWa,
-                  onChanged: (v) => setState(() => _izinkanWa = v),
-                  activeThumbColor: AppColors.primary,
-                  title: Text(
-                    'Izinkan lanjut via WhatsApp',
-                    style: AppTextStyles.label,
-                  ),
-                  subtitle: Text(
-                    'Nomormu hanya terlihat oleh pembeli yang sudah memulai chat.',
-                    style: AppTextStyles.caption
-                        .copyWith(color: AppColors.textSecondary),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _izinkanWa,
+                onChanged: (v) => setState(() => _izinkanWa = v),
+                activeThumbColor: AppColors.primary,
+                title: Text(
+                  'Izinkan lanjut via WhatsApp',
+                  style: AppTextStyles.label,
+                ),
+                subtitle: Text(
+                  'Nomormu hanya terlihat oleh pembeli yang sudah memulai chat.',
+                  style: AppTextStyles.caption
+                      .copyWith(color: AppColors.textSecondary),
+                ),
+              ),
+              if (_izinkanWa && !hasNoWa) ...[
+                const SizedBox(height: AppSpacing.xs),
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const EditProfileScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: const Text('Lengkapi nomor WhatsApp di Profil'),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    foregroundColor: AppColors.urgent,
                   ),
                 ),
-                if (_izinkanWa && !hasNoWa) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  TextButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const EditProfileScreen(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: const Text('Lengkapi nomor WhatsApp di Profil'),
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      foregroundColor: AppColors.urgent,
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
       ],
     );
+  }
+
+  String _formatRupiah(int value) {
+    final s = value.toString().replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (m) => '${m[1]}.',
+        );
+    return 'Rp $s';
   }
 
   Widget _buildPreview() {
@@ -1596,9 +1785,10 @@ class _SellScreenState extends State<SellScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        gradient: AppColors.cardGradient,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.hairline),
+        boxShadow: AppElevation.floating,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1609,8 +1799,8 @@ class _SellScreenState extends State<SellScreen> {
                 title: _selectedEvent?.nama ?? '',
                 posterUrl: _selectedEvent?.posterUrl,
                 categorySlug: _selectedEvent?.category.slug,
-                width: 64,
-                borderRadius: AppRadius.sm,
+                width: 66,
+                borderRadius: AppRadius.md,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -1621,12 +1811,13 @@ class _SellScreenState extends State<SellScreen> {
                       _selectedEvent?.nama ?? '-',
                       style: AppTextStyles.titleMedium,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       '$venueName • $_effectiveCity',
                       style: AppTextStyles.bodySmall
                           .copyWith(color: AppColors.textSecondary),
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       _selectedDate != null
                           ? (_selectedTime != null
@@ -1641,16 +1832,26 @@ class _SellScreenState extends State<SellScreen> {
               ),
             ],
           ),
-          const Divider(height: AppSpacing.xl, color: AppColors.divider),
-          _PreviewRow('Jenis / Tipe',
-              '${_jenis == 'last_minute' ? 'Last-Minute' : 'Limited'} • ${_tipe == 'digital' ? 'Digital' : 'Fisik'}'),
+          const Divider(height: AppSpacing.xl, color: AppColors.hairline),
+          _PreviewRow(
+            'Jenis / Tipe',
+            '${_jenis == 'last_minute' ? 'Last-Minute' : 'Limited'} • ${_tipe == 'digital' ? 'Digital' : 'Fisik'}',
+          ),
           if (_seksiController.text.trim().isNotEmpty)
             _PreviewRow('Kategori / Kursi', _seksiController.text.trim()),
-          _PreviewRow('Harga per tiket', 'Rp $harga'),
-          _PreviewRow('Jumlah',
-              '$_jumlahTotal tiket (${_satuan ? 'Bisa satuan' : 'Ambil semua'})'),
-          _PreviewRow('Lanjut via WhatsApp',
-              _izinkanWa ? 'Diizinkan' : 'Tidak aktif'),
+          _PreviewRow(
+            'Harga per tiket',
+            _formatRupiah(harga),
+            highlight: true,
+          ),
+          _PreviewRow(
+            'Jumlah',
+            '$_jumlahTotal tiket (${_satuan ? 'Bisa satuan' : 'Ambil semua'})',
+          ),
+          _PreviewRow(
+            'Lanjut via WhatsApp',
+            _izinkanWa ? 'Diizinkan' : 'Tidak aktif',
+          ),
           _PreviewRow('Foto bukti', '${_photos.length} foto siap diunggah'),
         ],
       ),
@@ -1672,14 +1873,49 @@ class _UploadedPhoto {
   final Uint8List bytes;
 }
 
+class _StepProgressBar extends StatelessWidget {
+  const _StepProgressBar({
+    required this.currentStep,
+    required this.totalSteps,
+  });
+
+  final int currentStep;
+  final int totalSteps;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < totalSteps; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              height: 5,
+              decoration: BoxDecoration(
+                color: i <= currentStep
+                    ? AppColors.primary
+                    : AppColors.surfaceHigh,
+                borderRadius: BorderRadius.circular(AppRadius.full),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _OptionCard extends StatelessWidget {
   const _OptionCard({
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.selected,
     required this.onTap,
   });
 
+  final IconData icon;
   final String title;
   final String subtitle;
   final bool selected;
@@ -1689,23 +1925,49 @@ class _OptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: Container(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: selected ? AppColors.iconButtonFill : AppColors.surfaceHigh,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          gradient: selected ? null : AppColors.cardGradient,
+          color: selected ? AppColors.primary.withValues(alpha: 0.12) : null,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
-            color: selected ? AppColors.primary : Colors.transparent,
+            color: selected ? AppColors.outlineTeal : AppColors.hairline,
           ),
         ),
         child: Row(
           children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: selected
+                    ? AppColors.primary.withValues(alpha: 0.18)
+                    : AppColors.surfaceHigh,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Icon(
+                icon,
+                size: 20,
+                color: selected ? AppColors.primary : AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTextStyles.label),
+                  Text(
+                    title,
+                    style: AppTextStyles.label.copyWith(
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
@@ -1715,11 +1977,13 @@ class _OptionCard extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: AppSpacing.xs),
             Icon(
               selected
                   ? Icons.radio_button_checked_rounded
                   : Icons.radio_button_off_rounded,
               color: selected ? AppColors.primary : AppColors.textSecondary,
+              size: 20,
             ),
           ],
         ),
@@ -1744,14 +2008,17 @@ class _ChoicePill extends StatelessWidget {
     return ChoiceChip(
       label: Text(label),
       selected: selected,
+      showCheckmark: false,
       onSelected: (_) => onTap(),
-      backgroundColor: AppColors.chipInactive,
-      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.surfaceHigh,
+      selectedColor: AppColors.primary.withValues(alpha: 0.14),
       labelStyle: AppTextStyles.caption.copyWith(
-        color: selected ? AppColors.onPrimary : AppColors.textPrimary,
-        fontWeight: FontWeight.w600,
+        color: selected ? AppColors.primary : AppColors.textSecondary,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
       ),
-      side: BorderSide.none,
+      side: BorderSide(
+        color: selected ? AppColors.outlineTeal : AppColors.hairline,
+      ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),
@@ -1760,15 +2027,16 @@ class _ChoicePill extends StatelessWidget {
 }
 
 class _PreviewRow extends StatelessWidget {
-  const _PreviewRow(this.label, this.value);
+  const _PreviewRow(this.label, this.value, {this.highlight = false});
 
   final String label;
   final String value;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1783,8 +2051,10 @@ class _PreviewRow extends StatelessWidget {
           Expanded(
             child: Text(
               value,
+              textAlign: TextAlign.end,
               style: AppTextStyles.bodySmall.copyWith(
-                fontWeight: FontWeight.w600,
+                color: highlight ? AppColors.primary : AppColors.textPrimary,
+                fontWeight: highlight ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
           ),
