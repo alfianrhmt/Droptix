@@ -781,21 +781,21 @@ class _NavGlowPainter extends CustomPainter {
       ).createShader(Rect.fromCircle(center: glowCenter, radius: glowRadius));
     canvas.drawCircle(glowCenter, glowRadius, glowPaint);
 
-    // 2. Halo cincin halus di sekeliling kubah setengah lingkaran (gaya referensi)
-    const haloW = 26.0;
-    const haloH = 8.5;
+    // 2. Halo cincin halus yang agak flat di sekeliling indikator bawah
+    const haloW = 28.0;
+    const haloH = 4.5;
     final haloRect = Rect.fromLTWH(
       centerX - haloW / 2,
       size.height - haloH,
       haloW,
       haloH * 2,
     );
-    final haloPaint = Paint()..color = AppColors.primary.withAlpha(42);
+    final haloPaint = Paint()..color = AppColors.primary.withAlpha(38);
     canvas.drawOval(haloRect, haloPaint);
 
-    // 3. Kubah setengah lingkaran menyala di dasar tab aktif
-    const domeW = 19.0;
-    const domeH = 5.5;
+    // 3. Indikator lengkung menyala yang tipis & agak flat (mengintip sedikit di dasar)
+    const domeW = 22.0;
+    const domeH = 3.0;
     final domeRect = Rect.fromLTWH(
       centerX - domeW / 2,
       size.height - domeH,

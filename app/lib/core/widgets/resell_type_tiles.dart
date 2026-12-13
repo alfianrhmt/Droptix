@@ -59,7 +59,7 @@ class _CompactResellPill extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        height: 60,
+        height: 54,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         decoration: BoxDecoration(
           color: AppColors.surfaceHigh,
@@ -67,17 +67,17 @@ class _CompactResellPill extends StatelessWidget {
           border: Border.all(color: AppColors.hairline),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             SizedBox(
-              width: 30,
-              height: 30,
+              width: 28,
+              height: 28,
               child: CustomPaint(
                 painter: _ResellDuotonePainter(isLimited: isLimited),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Flexible(
+            const SizedBox(width: 10),
+            Expanded(
               child: Text(
                 title,
                 style: AppTextStyles.label.copyWith(
