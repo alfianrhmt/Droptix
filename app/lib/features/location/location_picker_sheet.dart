@@ -15,6 +15,7 @@ Future<void> showLocationPickerSheet(
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      side: BorderSide(color: AppColors.hairline),
     ),
     builder: (ctx) => _LocationPickerSheet(isInitialPrompt: isInitialPrompt),
   );
@@ -92,7 +93,7 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.divider,
+                    color: AppColors.hairline,
                     borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
                 ),
@@ -171,7 +172,7 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
                         itemCount: filtered.length,
                         separatorBuilder: (_, _) => const Divider(
                           height: 1,
-                          color: AppColors.divider,
+                          color: AppColors.hairline,
                         ),
                         itemBuilder: (ctx, i) {
                           final city = filtered[i];
@@ -179,12 +180,26 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
                               !location.isGps && location.city == city.name;
                           return ListTile(
                             contentPadding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.xs),
-                            leading: Icon(
-                              Icons.location_city_rounded,
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.textSecondary,
+                              horizontal: AppSpacing.xs,
+                              vertical: 2,
+                            ),
+                            leading: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.primary.withValues(alpha: 0.14)
+                                    : AppColors.surfaceHigh,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.sm),
+                              ),
+                              child: Icon(
+                                Icons.location_city_rounded,
+                                size: 18,
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.textSecondary,
+                              ),
                             ),
                             title: Text(
                               city.name,

@@ -33,6 +33,7 @@ Future<EventItem?> showEventPickerSheet(
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      side: BorderSide(color: AppColors.hairline),
     ),
     builder: (ctx) => _EventPickerSheet(
       repository: repository,
@@ -202,7 +203,7 @@ class _EventPickerSheetState extends State<_EventPickerSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: AppColors.divider,
+              color: AppColors.hairline,
               borderRadius: BorderRadius.circular(AppRadius.full),
             ),
           ),
@@ -213,12 +214,39 @@ class _EventPickerSheetState extends State<_EventPickerSheet> {
             Expanded(
               child: Text('Pilih event', style: AppTextStyles.titleMedium),
             ),
-            TextButton.icon(
-              onPressed: () => setState(() => _createMode = true),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Tambah baru'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
+            Material(
+              color: AppColors.primary.withValues(alpha: 0.14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.full),
+                side: const BorderSide(color: AppColors.outlineTeal),
+              ),
+              child: InkWell(
+                onTap: () => setState(() => _createMode = true),
+                borderRadius: BorderRadius.circular(AppRadius.full),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.add_rounded,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Tambah baru',
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
@@ -314,7 +342,7 @@ class _EventPickerSheetState extends State<_EventPickerSheet> {
                           itemCount: _events.length,
                           separatorBuilder: (_, _) => const Divider(
                             height: 1,
-                            color: AppColors.divider,
+                            color: AppColors.hairline,
                           ),
                           itemBuilder: (ctx, i) {
                             final ev = _events[i];
@@ -326,8 +354,8 @@ class _EventPickerSheetState extends State<_EventPickerSheet> {
                                 title: ev.nama,
                                 posterUrl: ev.posterUrl,
                                 categorySlug: ev.category.slug,
-                                width: 42,
-                                borderRadius: AppRadius.sm,
+                                width: 46,
+                                borderRadius: AppRadius.md,
                               ),
                               title: Text(
                                 ev.nama,
@@ -453,14 +481,17 @@ class _CategoryChip extends StatelessWidget {
     return ChoiceChip(
       label: Text(label),
       selected: selected,
+      showCheckmark: false,
       onSelected: (_) => onTap(),
-      backgroundColor: AppColors.chipInactive,
-      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.surfaceHigh,
+      selectedColor: AppColors.primary.withValues(alpha: 0.14),
       labelStyle: AppTextStyles.caption.copyWith(
-        color: selected ? AppColors.onPrimary : AppColors.textPrimary,
-        fontWeight: FontWeight.w600,
+        color: selected ? AppColors.primary : AppColors.textSecondary,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
       ),
-      side: BorderSide.none,
+      side: BorderSide(
+        color: selected ? AppColors.outlineTeal : AppColors.hairline,
+      ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),
@@ -614,6 +645,10 @@ class _CreateEventFormState extends State<_CreateEventForm> {
       builder: (dlgCtx) => StatefulBuilder(
         builder: (context, setDlgState) => AlertDialog(
           backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            side: const BorderSide(color: AppColors.hairline),
+          ),
           title: Text('Tambah Venue Baru', style: AppTextStyles.titleMedium),
           content: SingleChildScrollView(
             child: Column(
@@ -720,6 +755,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        side: BorderSide(color: AppColors.hairline),
       ),
       builder: (ctx) => VenueSearchSheet(
         venues: _venues,
@@ -799,6 +835,10 @@ class _CreateEventFormState extends State<_CreateEventForm> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: const BorderSide(color: AppColors.hairline),
+        ),
         title: Text('Maksudmu ini?', style: AppTextStyles.titleMedium),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -859,13 +899,35 @@ class _CreateEventFormState extends State<_CreateEventForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.hairline,
+                borderRadius: BorderRadius.circular(AppRadius.full),
+              ),
+            ),
+          ),
           Row(
             children: [
-              IconButton(
-                onPressed: widget.onBack,
-                icon: const Icon(Icons.arrow_back_rounded),
-                color: AppColors.textPrimary,
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceHigh,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.hairline),
+                ),
+                child: IconButton(
+                  onPressed: widget.onBack,
+                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                  color: AppColors.textPrimary,
+                  padding: EdgeInsets.zero,
+                ),
               ),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   'Tambah event baru',
@@ -875,7 +937,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           if (widget.categories.isNotEmpty) ...[
             Text('Kategori', style: AppTextStyles.label),
             const SizedBox(height: AppSpacing.xs),
@@ -886,9 +948,17 @@ class _CreateEventFormState extends State<_CreateEventForm> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: AppColors.surfaceHigh,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  borderSide: const BorderSide(color: AppColors.hairline),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  borderSide: const BorderSide(color: AppColors.outlineTeal),
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
-                  borderSide: BorderSide.none,
+                  borderSide: const BorderSide(color: AppColors.hairline),
                 ),
               ),
               items: [
@@ -927,12 +997,12 @@ class _CreateEventFormState extends State<_CreateEventForm> {
                 vertical: 14,
               ),
               decoration: BoxDecoration(
-                color: AppColors.surfaceHigh,
+                gradient: AppColors.cardGradient,
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(
                   color: _selectedVenue != null
-                      ? AppColors.primary.withAlpha(80)
-                      : AppColors.divider,
+                      ? AppColors.outlineTeal
+                      : AppColors.hairline,
                 ),
               ),
               child: Row(
@@ -988,8 +1058,9 @@ class _CreateEventFormState extends State<_CreateEventForm> {
               ),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, AppTouchTarget.min),
+                backgroundColor: AppColors.surfaceHigh,
                 foregroundColor: AppColors.textPrimary,
-                side: const BorderSide(color: AppColors.divider),
+                side: const BorderSide(color: AppColors.hairline),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
@@ -1015,7 +1086,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
                         _selectedDates.remove(d);
                       });
                     },
-                    side: const BorderSide(color: AppColors.divider),
+                    side: const BorderSide(color: AppColors.hairline),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
@@ -1024,12 +1095,12 @@ class _CreateEventFormState extends State<_CreateEventForm> {
                   avatar: const Icon(Icons.add_rounded,
                       size: 16, color: AppColors.primary),
                   label: const Text('Tambah tanggal'),
-                  backgroundColor: AppColors.primary.withAlpha(20),
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.14),
                   labelStyle: AppTextStyles.caption.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),
-                  side: BorderSide.none,
+                  side: const BorderSide(color: AppColors.outlineTeal),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
@@ -1038,49 +1109,57 @@ class _CreateEventFormState extends State<_CreateEventForm> {
               ],
             ),
           const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              EventPoster(
-                title: _nameController.text,
-                posterUrl: _uploadedPosterUrl,
-                previewBytes: _croppedPosterBytes,
-                categorySlug: _selectedCategory?.slug,
-                width: 64,
-                borderRadius: AppRadius.sm,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Poster event (2:3)',
-                      style: AppTextStyles.label,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      _uploadedPosterUrl != null
-                          ? 'Poster siap dipakai.'
-                          : 'Opsional — memakai poster cadangan jika kosong.',
-                      style: AppTextStyles.caption
-                          .copyWith(color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    TextButton.icon(
-                      onPressed: _uploadingPoster ? null : _pickAndCropPoster,
-                      icon: const Icon(Icons.crop_rounded, size: 18),
-                      label: Text(_uploadingPoster
-                          ? 'Mengunggah...'
-                          : 'Unggah & crop 2:3'),
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        foregroundColor: AppColors.primary,
-                      ),
-                    ),
-                  ],
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              gradient: AppColors.cardGradient,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Row(
+              children: [
+                EventPoster(
+                  title: _nameController.text,
+                  posterUrl: _uploadedPosterUrl,
+                  previewBytes: _croppedPosterBytes,
+                  categorySlug: _selectedCategory?.slug,
+                  width: 64,
+                  borderRadius: AppRadius.md,
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Poster event (2:3)',
+                        style: AppTextStyles.label,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        _uploadedPosterUrl != null
+                            ? 'Poster siap dipakai.'
+                            : 'Opsional — memakai poster cadangan jika kosong.',
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.textSecondary),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      TextButton.icon(
+                        onPressed: _uploadingPoster ? null : _pickAndCropPoster,
+                        icon: const Icon(Icons.crop_rounded, size: 18),
+                        label: Text(_uploadingPoster
+                            ? 'Mengunggah...'
+                            : 'Unggah & crop 2:3'),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          foregroundColor: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           if (_error != null) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -1093,9 +1172,9 @@ class _CreateEventFormState extends State<_CreateEventForm> {
           Container(
             padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
-              color: AppColors.primary.withAlpha(20),
+              color: AppColors.primary.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.primary.withAlpha(50)),
+              border: Border.all(color: AppColors.outlineTeal),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1250,7 +1329,7 @@ class _VenueSearchSheetState extends State<VenueSearchSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.divider,
+                    color: AppColors.hairline,
                     borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
                 ),
@@ -1262,19 +1341,44 @@ class _VenueSearchSheetState extends State<VenueSearchSheet> {
                   Expanded(
                     child: Text('Pilih Venue', style: AppTextStyles.titleMedium),
                   ),
-                  TextButton.icon(
-                    onPressed: () async {
-                      final created = await widget.onAddNewVenue();
-                      if (created != null && context.mounted) {
-                        Navigator.of(context).pop(VenuePickerResult(created));
-                      }
-                    },
-                    icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Tambah Venue'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  Material(
+                    color: AppColors.primary.withValues(alpha: 0.14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                      side: const BorderSide(color: AppColors.outlineTeal),
+                    ),
+                    child: InkWell(
+                      onTap: () async {
+                        final created = await widget.onAddNewVenue();
+                        if (created != null && context.mounted) {
+                          Navigator.of(context).pop(VenuePickerResult(created));
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.add_rounded,
+                              size: 16,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Tambah Venue',
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -1343,8 +1447,21 @@ class _VenueSearchSheetState extends State<VenueSearchSheet> {
                                 contentPadding: const EdgeInsets.symmetric(
                                   vertical: AppSpacing.xs,
                                 ),
-                                leading: const Icon(Icons.location_on_rounded,
-                                    color: AppColors.primary),
+                                leading: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary
+                                        .withValues(alpha: 0.12),
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.sm),
+                                  ),
+                                  child: const Icon(
+                                    Icons.location_on_rounded,
+                                    color: AppColors.primary,
+                                    size: 18,
+                                  ),
+                                ),
                                 title: Text(
                                   v.nama,
                                   style: AppTextStyles.body
@@ -1376,7 +1493,7 @@ class _VenueSearchSheetState extends State<VenueSearchSheet> {
                                     .pop(VenuePickerResult(v)),
                               ),
                               const Divider(
-                                  height: 1, color: AppColors.divider),
+                                  height: 1, color: AppColors.hairline),
                             ],
                         ],
                       ),

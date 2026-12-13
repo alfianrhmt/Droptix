@@ -396,6 +396,7 @@ class _SearchScreenState extends State<SearchScreen> {
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        side: BorderSide(color: AppColors.hairline),
       ),
       builder: (ctx) => _FilterOptionSheet(
         title: 'Filter Tanggal Acara',
@@ -469,6 +470,7 @@ class _SearchScreenState extends State<SearchScreen> {
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        side: BorderSide(color: AppColors.hairline),
       ),
       builder: (ctx) => _FilterOptionSheet(
         title: 'Urutkan Berdasarkan',
@@ -535,6 +537,7 @@ class _SearchScreenState extends State<SearchScreen> {
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        side: BorderSide(color: AppColors.hairline),
       ),
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
@@ -635,6 +638,7 @@ class _SearchScreenState extends State<SearchScreen> {
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        side: BorderSide(color: AppColors.hairline),
       ),
       builder: (ctx) => _FilterOptionSheet(
         title: 'Jenis Tiket Resell',
@@ -680,6 +684,7 @@ class _SearchScreenState extends State<SearchScreen> {
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        side: BorderSide(color: AppColors.hairline),
       ),
       builder: (ctx) => _FilterOptionSheet(
         title: 'Rentang Harga Tiket',
@@ -1315,21 +1320,32 @@ class _FilterOptionSheet extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.divider,
+                    color: AppColors.hairline,
                     borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenH,
+                  AppSpacing.md,
+                  AppSpacing.screenH,
+                  AppSpacing.sm,
+                ),
                 child: Text(title, style: AppTextStyles.titleMedium),
               ),
               for (final opt in options)
-                _SheetOptionTile(
-                  title: opt.title,
-                  subtitle: opt.subtitle,
-                  isSelected: opt.isSelected,
-                  onTap: opt.onTap,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.screenH,
+                    vertical: 4,
+                  ),
+                  child: _SheetOptionTile(
+                    title: opt.title,
+                    subtitle: opt.subtitle,
+                    isSelected: opt.isSelected,
+                    onTap: opt.onTap,
+                  ),
                 ),
               const SizedBox(height: AppSpacing.md),
             ],
@@ -1355,25 +1371,60 @@ class _SheetOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return InkWell(
       onTap: onTap,
-      title: Text(
-        title,
-        style: AppTextStyles.body.copyWith(
-          color: isSelected ? AppColors.primary : AppColors.textPrimary,
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 12,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.primary.withValues(alpha: 0.12)
+              : AppColors.surfaceHigh,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(
+            color: isSelected ? AppColors.outlineTeal : AppColors.hairline,
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      style: AppTextStyles.caption
+                          .copyWith(color: AppColors.textSecondary),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (isSelected)
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.primary,
+                size: 18,
+              ),
+          ],
         ),
       ),
-      subtitle: subtitle != null
-          ? Text(
-              subtitle!,
-              style: AppTextStyles.caption
-                  .copyWith(color: AppColors.textSecondary),
-            )
-          : null,
-      trailing: isSelected
-          ? const Icon(Icons.check_rounded, color: AppColors.primary, size: 20)
-          : null,
     );
   }
 }

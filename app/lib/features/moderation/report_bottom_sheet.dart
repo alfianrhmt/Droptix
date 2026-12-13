@@ -129,6 +129,7 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
       decoration: const BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        border: Border(top: BorderSide(color: AppColors.hairline)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -141,7 +142,7 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.textSecondary,
+                  color: AppColors.hairline,
                   borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
               ),
@@ -175,32 +176,56 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
             const SizedBox(height: AppSpacing.xs),
             ...reportReasons.map((r) {
               final isSelected = _selectedReason == r.code;
-              return InkWell(
-                key: Key('report_reason_${r.code}'),
-                onTap: () => setState(() => _selectedReason = r.code),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    children: [
-                      Icon(
-                        isSelected
-                            ? Icons.radio_button_checked_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        color: isSelected ? AppColors.primary : AppColors.textSecondary,
-                        size: 20,
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: InkWell(
+                  key: Key('report_reason_${r.code}'),
+                  onTap: () => setState(() => _selectedReason = r.code),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.primary.withValues(alpha: 0.12)
+                          : AppColors.surfaceHigh,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.outlineTeal
+                            : AppColors.hairline,
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Text(
-                          r.label,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          isSelected
+                              ? Icons.radio_button_checked_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            r.label,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: isSelected
+                                  ? AppColors.textPrimary
+                                  : AppColors.textSecondary,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -214,14 +239,24 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
               style: AppTextStyles.bodySmall,
               decoration: InputDecoration(
                 hintText: 'Keterangan tambahan (opsional)...',
-                hintStyle: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
-                counterStyle: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                hintStyle: AppTextStyles.bodySmall
+                    .copyWith(color: AppColors.textSecondary),
+                counterStyle: AppTextStyles.caption
+                    .copyWith(color: AppColors.textSecondary),
                 filled: true,
                 fillColor: AppColors.surfaceHigh,
                 contentPadding: const EdgeInsets.all(AppSpacing.md),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  borderSide: const BorderSide(color: AppColors.hairline),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  borderSide: const BorderSide(color: AppColors.outlineTeal),
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
-                  borderSide: BorderSide.none,
+                  borderSide: const BorderSide(color: AppColors.hairline),
                 ),
               ),
             ),

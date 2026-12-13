@@ -363,6 +363,7 @@ class _SellScreenState extends State<SellScreen> {
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        side: BorderSide(color: AppColors.hairline),
       ),
       builder: (ctx) => VenueSearchSheet(
         venues: _venues,
