@@ -33,22 +33,22 @@ class _SubtleGlidePageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    // Fase masuk halaman baru (mulai tepat setelah halaman lama selesai memudar)
+    // Fase masuk halaman baru (Push: t=0.35..1.0; Pop keluar dulu: t=1.0..0.65)
     final inCurve = CurvedAnimation(
       parent: animation,
       curve: const Interval(0.35, 1.0, curve: Curves.easeOutCubic),
-      reverseCurve: const Interval(0.0, 0.35, curve: Curves.easeInCubic),
+      reverseCurve: const Interval(0.65, 1.0, curve: Curves.easeOutCubic),
     );
     final inSlide = Tween<Offset>(
       begin: const Offset(0.04, 0.0),
       end: Offset.zero,
     ).animate(inCurve);
 
-    // Fase keluar halaman lama (geser tipis ke kiri sambil memudar habis)
+    // Fase keluar halaman lama (Push keluar dulu: t=0.0..0.35; Pop masuk balik: t=0.65..0.0)
     final outCurve = CurvedAnimation(
       parent: secondaryAnimation,
       curve: const Interval(0.0, 0.35, curve: Curves.easeInCubic),
-      reverseCurve: const Interval(0.35, 1.0, curve: Curves.easeOutCubic),
+      reverseCurve: const Interval(0.0, 0.65, curve: Curves.easeInCubic),
     );
     final outOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(outCurve);
     final outSlide = Tween<Offset>(
