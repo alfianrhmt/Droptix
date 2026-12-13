@@ -375,7 +375,9 @@ void main() {
 
       expect(find.text('Favorit'), findsOneWidget);
 
-      // Ketuk tombol Favorit
+      // Ketuk tombol Favorit (scroll sedikit ke tengah viewport agar tidak tertutup header/sticky bar)
+      await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -160));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('listing_favorite_button')));
       await tester.pumpAndSettle();
 
@@ -412,6 +414,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Ketuk tombol Bagikan
+      await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -160));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('listing_share_button')));
       await tester.pumpAndSettle();
 

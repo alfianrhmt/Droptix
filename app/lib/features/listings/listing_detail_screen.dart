@@ -555,24 +555,31 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           ),
           const SizedBox(height: AppSpacing.sm),
 
-          // 4. Baris tanggal (countdown hanya tampil jika < 24 jam agar tidak ganda) dan baris venue
+          // 4. Baris tanggal, venue, & pill timer Last-Minute (jika jenis last_minute)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.calendar_today_rounded,
-                  size: 14, color: AppColors.urgent),
+              Icon(
+                Icons.calendar_today_rounded,
+                size: 14,
+                color: (item.jenis == 'last_minute' || showCountdown)
+                    ? AppColors.urgent
+                    : AppColors.textSecondary,
+              ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   _formatDate(item.waktuAcara),
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.urgent,
+                    color: (item.jenis == 'last_minute' || showCountdown)
+                        ? AppColors.urgent
+                        : AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (showCountdown) ...[
+              if (showCountdown && item.jenis != 'last_minute') ...[
                 const SizedBox(width: 8),
                 CountdownBadge(eventDate: item.waktuAcara),
               ],
@@ -595,6 +602,12 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               ),
             ],
           ),
+          if (item.jenis == 'last_minute') ...[
+            const SizedBox(height: AppSpacing.sm),
+            Center(
+              child: LastMinuteBannerPill(eventDate: item.waktuAcara),
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
 
           // 5. Baris aksi: Favorit dan Bagikan

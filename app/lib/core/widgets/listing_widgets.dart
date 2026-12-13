@@ -354,7 +354,12 @@ class ListingRow extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: CountdownBadge(eventDate: listing.eventDate),
+                            child: listing.type == TicketType.lastMinute
+                                ? LastMinuteTimer(eventDate: listing.eventDate)
+                                : CountdownBadge(
+                                    eventDate: listing.eventDate,
+                                    neutralIfNotUrgent: true,
+                                  ),
                           ),
                         ),
                       ],

@@ -950,7 +950,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: CountdownBadge(eventDate: item.waktuAcara),
+                          child: item.jenis == 'last_minute'
+                              ? LastMinuteTimer(eventDate: item.waktuAcara)
+                              : CountdownBadge(
+                                  eventDate: item.waktuAcara,
+                                  neutralIfNotUrgent: true,
+                                ),
                         ),
                       ),
                     ],

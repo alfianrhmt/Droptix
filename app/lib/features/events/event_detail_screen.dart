@@ -787,23 +787,32 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Baris Atas: Waktu & Tag Jenis Halus
+              // Baris Atas: Waktu / Timer Last-Minute & Tag Jenis Halus
               Row(
                 children: [
-                  const Icon(Icons.access_time_rounded,
-                      size: 14, color: AppColors.urgent),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      _formatDate(listing.waktuAcara),
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.urgent,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  if (!isLimited)
+                    Expanded(
+                      child: LastMinuteTimer(eventDate: listing.waktuAcara),
+                    )
+                  else ...[
+                    const Icon(
+                      Icons.access_time_rounded,
+                      size: 14,
+                      color: AppColors.textSecondary,
                     ),
-                  ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        _formatDate(listing.waktuAcara),
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                   const SizedBox(width: 8),
                   Container(
                     padding:
