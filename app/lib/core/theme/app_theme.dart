@@ -12,15 +12,16 @@ const AnimationStyle kSheetAnimationStyle = AnimationStyle(
 );
 
 /// Transisi halaman halus dan tidak berlebihan:
-/// geser sangat tipis (6% lebar layar) dipadu fade bersih tanpa bayangan bocor.
+/// halaman baru geser tipis dari kanan (6%) + fade bersih, sementara halaman lama
+/// ikut geser sangat tipis ke kiri (-4%) tanpa bayangan/glow bocor.
 class _SubtleGlidePageTransitionsBuilder extends PageTransitionsBuilder {
   const _SubtleGlidePageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 240);
+  Duration get transitionDuration => const Duration(milliseconds: 260);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 200);
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 220);
 
   @override
   Widget buildTransitions<T>(
@@ -30,21 +31,35 @@ class _SubtleGlidePageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final curved = CurvedAnimation(
+    final primaryCurve = CurvedAnimation(
       parent: animation,
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
-    final slide = Tween<Offset>(
+    final secondaryCurve = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+
+    final incomingSlide = Tween<Offset>(
       begin: const Offset(0.06, 0.0),
       end: Offset.zero,
-    ).animate(curved);
+    ).animate(primaryCurve);
 
-    return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(
-        position: slide,
-        child: child,
+    final outgoingSlide = Tween<Offset>(
+      begin: Offset.zero,
+      end: const Offset(-0.04, 0.0),
+    ).animate(secondaryCurve);
+
+    return SlideTransition(
+      position: outgoingSlide,
+      child: FadeTransition(
+        opacity: primaryCurve,
+        child: SlideTransition(
+          position: incomingSlide,
+          child: child,
+        ),
       ),
     );
   }
