@@ -3,12 +3,58 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
+/// Kurva geser halus (slide-up) untuk semua bottom sheet / popup di Droptix.
+const AnimationStyle kSheetAnimationStyle = AnimationStyle(
+  duration: Duration(milliseconds: 300),
+  reverseDuration: Duration(milliseconds: 220),
+  curve: Curves.easeOutCubic,
+  reverseCurve: Curves.easeInCubic,
+);
+
+/// Transisi halaman global fade in / fade out yang halus.
+class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _FadePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final fade = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: fade,
+      child: child,
+    );
+  }
+}
+
 /// Membangun [ThemeData] gelap Droptix.
 ThemeData buildAppTheme() {
   final base = ThemeData.dark(useMaterial3: true);
 
   return base.copyWith(
     scaffoldBackgroundColor: Colors.transparent,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final platform in TargetPlatform.values)
+          platform: const _FadePageTransitionsBuilder(),
+      },
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: AppColors.surface,
+      modalBarrierColor: Colors.black.withValues(alpha: 0.62),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: AppColors.hairline),
+      ),
+    ),
     colorScheme: ColorScheme.dark(
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,

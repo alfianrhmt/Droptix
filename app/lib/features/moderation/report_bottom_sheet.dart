@@ -23,6 +23,7 @@ Future<bool?> showReportBottomSheet(
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
+    sheetAnimationStyle: kSheetAnimationStyle,
     backgroundColor: Colors.transparent,
     builder: (ctx) => ReportBottomSheet(
       targetType: targetType,

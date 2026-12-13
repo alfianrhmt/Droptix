@@ -30,6 +30,7 @@ Future<EventItem?> showEventPickerSheet(
   return showModalBottomSheet<EventItem>(
     context: context,
     isScrollControlled: true,
+    sheetAnimationStyle: kSheetAnimationStyle,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
@@ -752,6 +753,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
     final result = await showModalBottomSheet<VenuePickerResult>(
       context: context,
       isScrollControlled: true,
+      sheetAnimationStyle: kSheetAnimationStyle,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),

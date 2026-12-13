@@ -151,7 +151,16 @@ class _AppShellState extends State<AppShell> {
       child: Scaffold(
         extendBody: false,
         backgroundColor: Colors.transparent,
-        body: body,
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          reverseDuration: const Duration(milliseconds: 160),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          child: KeyedSubtree(
+            key: ValueKey<int>(_tabIndex),
+            child: body,
+          ),
+        ),
         bottomNavigationBar: ValueListenableBuilder<int>(
           valueListenable: _socketService.unreadCountNotifier,
           builder: (context, unreadCount, _) {

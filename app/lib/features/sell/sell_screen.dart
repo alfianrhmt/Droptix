@@ -368,6 +368,7 @@ class _SellScreenState extends State<SellScreen> {
     final result = await showModalBottomSheet<VenuePickerResult>(
       context: context,
       isScrollControlled: true,
+      sheetAnimationStyle: kSheetAnimationStyle,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),

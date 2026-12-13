@@ -619,7 +619,7 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          title: 'Acara Populer',
+          title: 'Sedang Populer',
           onSeeAll: () => _openSearch(),
         ),
         if (_isLoadingPopular)
