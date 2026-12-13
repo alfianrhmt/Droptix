@@ -3,13 +3,52 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
-/// Kurva geser halus (slide-up) untuk bottom sheet di Droptix.
+/// Kurva geser ringkas untuk bottom sheet di Droptix.
 const AnimationStyle kSheetAnimationStyle = AnimationStyle(
-  duration: Duration(milliseconds: 260),
-  reverseDuration: Duration(milliseconds: 200),
+  duration: Duration(milliseconds: 220),
+  reverseDuration: Duration(milliseconds: 180),
   curve: Curves.easeOutCubic,
   reverseCurve: Curves.easeInCubic,
 );
+
+/// Transisi halaman halus dan tidak berlebihan:
+/// geser sangat tipis (6% lebar layar) dipadu fade bersih tanpa bayangan bocor.
+class _SubtleGlidePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _SubtleGlidePageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 240);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 200);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    final slide = Tween<Offset>(
+      begin: const Offset(0.06, 0.0),
+      end: Offset.zero,
+    ).animate(curved);
+
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: slide,
+        child: child,
+      ),
+    );
+  }
+}
 
 /// Membangun [ThemeData] gelap Droptix.
 ThemeData buildAppTheme() {
@@ -17,6 +56,12 @@ ThemeData buildAppTheme() {
 
   return base.copyWith(
     scaffoldBackgroundColor: Colors.transparent,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final platform in TargetPlatform.values)
+          platform: const _SubtleGlidePageTransitionsBuilder(),
+      },
+    ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: AppColors.surface,
       modalBarrierColor: Colors.black.withValues(alpha: 0.62),
