@@ -65,37 +65,36 @@ class _HomeScreenState extends State<HomeScreen> {
   double? _lat;
   double? _lng;
 
-  // 0. Slide Banner Editorial Fitur Droptix (aset lokal, instan tanpa tunggu API sponsor)
-  static const List<BannerItem> _editorialBanners = [
+  // 0. Slide Banner dari GET /api/v1/banners (sinkron dengan Dashboard Admin)
+  // dengan fallback foto editorial bawaan bila server belum merespons.
+  static const List<BannerItem> _fallbackBanners = [
     BannerItem(
-      assetPath: 'assets/banners/banner_concert.jpg',
-      eventName: 'Tiket konser langka, aman & transparan',
-      eyebrow: 'LIMITED · KONSER & FESTIVAL',
-      subtitle: 'Bandingkan harga terbaik di satu halaman',
+      imageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&q=80',
+      eventName: 'Tiket Konser Resell',
+      subtitle: 'Cari tiket sold-out tangan kedua',
       targetAction: 'limited',
     ),
     BannerItem(
-      assetPath: 'assets/banners/banner_last_minute.jpg',
-      eventName: 'Berburu tiket menit terakhir di dekatmu',
-      eyebrow: 'LAST-MINUTE · SEGERA MULAI',
-      subtitle: 'Diurutkan otomatis berdasarkan jarak & waktu',
-      targetAction: 'last_minute',
+      imageUrl: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1200&q=80',
+      eventName: 'Acara Paling Ramai',
+      subtitle: 'Pantau acara populer minggu ini',
+      targetAction: 'search',
     ),
     BannerItem(
-      assetPath: 'assets/banners/banner_sell.jpg',
-      eventName: 'Batal nonton? Jual tiketmu tanpa ribet',
-      eyebrow: 'JUAL TIKET · 5 LANGKAH CEPAT',
-      subtitle: 'Chat langsung di aplikasi, privasi nomor terjaga',
+      imageUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&q=80',
+      eventName: 'Jual Tiket Cepat',
+      subtitle: 'Batal nonton? Jual langsung di sini',
       targetAction: 'sell',
     ),
     BannerItem(
-      assetPath: 'assets/banners/banner_alert.jpg',
-      eventName: 'Pantau acara favorit & dapat info duluan',
-      eyebrow: 'EVENT HUB · NOTIFIKASI REALTIME',
-      subtitle: 'Aktifkan pengingat saat tiket baru masuk',
-      targetAction: 'search',
+      imageUrl: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200&q=80',
+      eventName: 'Tiket Menit Terakhir',
+      subtitle: 'Harga miring acara segera mulai',
+      targetAction: 'last_minute',
     ),
   ];
+
+  List<BannerItem> _banners = _fallbackBanners;
 
   // 1. Acara Populer (Carousel kartu foto full-bleed)
   List<PopularEventItem> _popularEvents = [];
@@ -183,10 +182,24 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _fetchHomeData() async {
     await Future.wait([
+      _loadBanners(),
       _loadPopularEvents(),
       _loadEndingSoonListings(),
       _loadRecentListings(refresh: true),
     ]);
+  }
+
+  Future<void> _loadBanners() async {
+    try {
+      final appBanners = await _eventRepo.getBanners();
+      if (mounted && appBanners.isNotEmpty) {
+        setState(() {
+          _banners = appBanners.map((b) => b.toBannerItem()).toList();
+        });
+      }
+    } catch (_) {
+      // Tetap gunakan _fallbackBanners agar Home selalu rapi
+    }
   }
 
   Future<void> _loadPopularEvents() async {
@@ -439,11 +452,62 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Slide banner editorial fitur Droptix bergaya minimalis Do512 di bagian atas Home.
+  /// Slide banner minimalis 2 baris (tersinkron dengan Dashboard Admin /api/v1/banners).
   Widget _buildBanners() {
     return BannerCarousel(
-      items: _editorialBanners,
+      items: _banners,
       onTap: (item) {
+        final banner = item.appBanner;
+        if (banner is AppBanner) {
+          switch (banner.targetType) {
+            case 'sell':
+              widget.onNavigateToTab?.call(2);
+              return;
+            case 'event':
+              final eventId = int.tryParse(banner.targetPayload ?? '');
+              if (eventId != null) {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => EventDetailScreen(
+                      eventId: eventId,
+                      eventRepository: _eventRepo,
+                    ),
+                  ),
+                );
+                return;
+              }
+              break;
+            case 'category':
+              final catSlug = banner.targetPayload ?? '';
+              if (widget.onCategoryTap != null) {
+                widget.onCategoryTap!(catSlug, banner.title);
+              } else {
+                _openSearch(categorySlug: catSlug, categoryName: banner.title);
+              }
+              return;
+            case 'filter':
+              final payload = banner.targetPayload ?? 'last_minute';
+              if (widget.onResellTypeTap != null) {
+                widget.onResellTypeTap!(payload);
+              } else {
+                _openSearch(jenis: payload);
+              }
+              return;
+            case 'search':
+            default:
+              if (banner.targetPayload == 'trending') {
+                _openSearch(sort: 'tren');
+              } else {
+                final q = banner.targetPayload ?? banner.title;
+                if (widget.onSearchTap != null) {
+                  widget.onSearchTap!(q);
+                } else {
+                  _openSearch(query: q);
+                }
+              }
+              return;
+          }
+        }
         switch (item.targetAction) {
           case 'limited':
             if (widget.onResellTypeTap != null) {

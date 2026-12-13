@@ -130,8 +130,6 @@ class _EditorialBannerSlide extends StatelessWidget {
     final title = (banner != null && (banner.title as String?)?.isNotEmpty == true)
         ? banner.title as String
         : item.eventName;
-    final eyebrow = item.eyebrow ??
-        (banner != null ? banner.badge as String? : null);
     final subtitle = item.subtitle ??
         (banner != null ? banner.subtitle as String? : null);
 
@@ -140,7 +138,7 @@ class _EditorialBannerSlide extends StatelessWidget {
       children: [
         _buildBackgroundImage(),
 
-        // Scrim gelap lembut dari kiri & bawah agar teks minimalis terbaca tajam
+        // Scrim gelap lembut dari kiri & bawah agar 2 baris teks terbaca tajam
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -148,8 +146,8 @@ class _EditorialBannerSlide extends StatelessWidget {
               end: Alignment.centerRight,
               stops: const [0.0, 0.58, 1.0],
               colors: [
-                AppColors.bg.withAlpha(225),
-                AppColors.bg.withAlpha(140),
+                AppColors.bg.withAlpha(220),
+                AppColors.bg.withAlpha(130),
                 Colors.transparent,
               ],
             ),
@@ -160,17 +158,17 @@ class _EditorialBannerSlide extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: const [0.0, 0.55, 1.0],
+              stops: const [0.0, 0.50, 1.0],
               colors: [
                 Colors.transparent,
-                AppColors.bg.withAlpha(70),
+                AppColors.bg.withAlpha(65),
                 AppColors.bg.withAlpha(215),
               ],
             ),
           ),
         ),
 
-        // Tipografi editorial minimalis di kiri bawah (gaya Do512)
+        // Tepat 2 baris tipografi minimalis di kiri bawah (judul + keterangan singkat)
         Positioned(
           left: AppSpacing.screenH,
           right: 76,
@@ -181,40 +179,25 @@ class _EditorialBannerSlide extends StatelessWidget {
             children: [
               Text(
                 title,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.titleMedium.copyWith(
                   color: AppColors.textPrimary,
-                  fontSize: 16,
+                  fontSize: 16.5,
                   fontWeight: FontWeight.w700,
-                  height: 1.18,
+                  height: 1.2,
                   letterSpacing: -0.3,
                 ),
               ),
-              if (eyebrow != null && eyebrow.isNotEmpty) ...[
-                const SizedBox(height: 5),
-                Text(
-                  eyebrow.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption.copyWith(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    letterSpacing: 0.9,
-                    height: 1.1,
-                  ),
-                ),
-              ],
               if (subtitle != null && subtitle.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption.copyWith(
-                    fontSize: 11,
-                    color: AppColors.textPrimary.withAlpha(185),
+                    fontSize: 12,
+                    color: AppColors.textPrimary.withAlpha(195),
                     height: 1.2,
                   ),
                 ),

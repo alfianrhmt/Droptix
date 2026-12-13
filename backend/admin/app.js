@@ -396,6 +396,7 @@
             ${b.is_active ? '<span class="badge badge-success">Aktif</span>' : '<span class="badge badge-muted">Nonaktif</span>'}
           </div>
           <div class="cell-title">${escapeHtml(b.title)}</div>
+          ${b.subtitle ? `<div class="cell-sub">${escapeHtml(b.subtitle)}</div>` : ''}
           <div class="cell-sub">Target: ${escapeHtml(b.target_type)} ${b.target_payload ? `→ ${escapeHtml(b.target_payload)}` : ''}</div>
           <div class="actions-row">
             <button type="button" class="btn btn-ghost btn-xs" data-banner-edit="${b.id}">Edit</button>
@@ -428,6 +429,7 @@
       $('banner-modal-title').textContent = 'Edit Banner Home';
       $('banner-id').value = banner.id;
       $('banner-title').value = banner.title || '';
+      $('banner-subtitle').value = banner.subtitle || '';
       $('banner-image-url').value = banner.image_url || '';
       $('banner-target-type').value = banner.target_type || 'search';
       $('banner-target-payload').value = banner.target_payload || '';
@@ -438,6 +440,7 @@
       $('banner-modal-title').textContent = 'Tambah Banner Home';
       $('banner-id').value = '';
       $('banner-title').value = '';
+      $('banner-subtitle').value = '';
       $('banner-image-url').value = '';
       $('banner-target-type').value = 'category';
       $('banner-target-payload').value = '';
@@ -493,6 +496,7 @@
     const payload = {
       type: 'standard',
       title: $('banner-title').value.trim(),
+      subtitle: $('banner-subtitle').value.trim() || null,
       image_url: $('banner-image-url').value.trim() || null,
       target_type: $('banner-target-type').value,
       target_payload: $('banner-target-payload').value.trim() || null,

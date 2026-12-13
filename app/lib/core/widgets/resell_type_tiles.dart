@@ -24,7 +24,6 @@ class ResellTypeTiles extends StatelessWidget {
           Expanded(
             child: _CompactResellPill(
               title: 'Limited',
-              subtitle: 'Tiket langka',
               isLimited: true,
               onTap: onLimitedTap,
             ),
@@ -33,7 +32,6 @@ class ResellTypeTiles extends StatelessWidget {
           Expanded(
             child: _CompactResellPill(
               title: 'Last-Minute',
-              subtitle: 'Segera mulai',
               isLimited: false,
               onTap: onLastMinuteTap,
             ),
@@ -47,13 +45,11 @@ class ResellTypeTiles extends StatelessWidget {
 class _CompactResellPill extends StatelessWidget {
   const _CompactResellPill({
     required this.title,
-    required this.subtitle,
     required this.isLimited,
     this.onTap,
   });
 
   final String title;
-  final String subtitle;
   final bool isLimited;
   final VoidCallback? onTap;
 
@@ -71,6 +67,7 @@ class _CompactResellPill extends StatelessWidget {
           border: Border.all(color: AppColors.hairline),
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
               width: 30,
@@ -80,32 +77,15 @@ class _CompactResellPill extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTextStyles.label.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                      height: 1.15,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppColors.textSecondary,
-                      height: 1.15,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+            Flexible(
+              child: Text(
+                title,
+                style: AppTextStyles.label.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
