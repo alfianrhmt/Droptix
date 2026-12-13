@@ -65,9 +65,37 @@ class _HomeScreenState extends State<HomeScreen> {
   double? _lat;
   double? _lng;
 
-  // 0. Slide Banner Editorial / Promosi Aplikasi
-  List<BannerItem> _banners = [];
-  bool _isLoadingBanners = true;
+  // 0. Slide Banner Editorial Fitur Droptix (aset lokal, instan tanpa tunggu API sponsor)
+  static const List<BannerItem> _editorialBanners = [
+    BannerItem(
+      assetPath: 'assets/banners/banner_concert.jpg',
+      eventName: 'Tiket konser langka, aman & transparan',
+      eyebrow: 'LIMITED · KONSER & FESTIVAL',
+      subtitle: 'Bandingkan harga terbaik di satu halaman',
+      targetAction: 'limited',
+    ),
+    BannerItem(
+      assetPath: 'assets/banners/banner_last_minute.jpg',
+      eventName: 'Berburu tiket menit terakhir di dekatmu',
+      eyebrow: 'LAST-MINUTE · SEGERA MULAI',
+      subtitle: 'Diurutkan otomatis berdasarkan jarak & waktu',
+      targetAction: 'last_minute',
+    ),
+    BannerItem(
+      assetPath: 'assets/banners/banner_sell.jpg',
+      eventName: 'Batal nonton? Jual tiketmu tanpa ribet',
+      eyebrow: 'JUAL TIKET · 5 LANGKAH CEPAT',
+      subtitle: 'Chat langsung di aplikasi, privasi nomor terjaga',
+      targetAction: 'sell',
+    ),
+    BannerItem(
+      assetPath: 'assets/banners/banner_alert.jpg',
+      eventName: 'Pantau acara favorit & dapat info duluan',
+      eyebrow: 'EVENT HUB · NOTIFIKASI REALTIME',
+      subtitle: 'Aktifkan pengingat saat tiket baru masuk',
+      targetAction: 'search',
+    ),
+  ];
 
   // 1. Acara Populer (Carousel kartu foto full-bleed)
   List<PopularEventItem> _popularEvents = [];
@@ -155,50 +183,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _fetchHomeData() async {
     await Future.wait([
-      _loadBanners(),
       _loadPopularEvents(),
       _loadEndingSoonListings(),
       _loadRecentListings(refresh: true),
     ]);
-  }
-
-  Future<void> _loadBanners() async {
-    setState(() {
-      _isLoadingBanners = true;
-    });
-    try {
-      List<AppBanner> appBanners = [];
-      try {
-        appBanners = await _eventRepo.getBanners();
-      } catch (_) {
-        appBanners = [];
-      }
-
-      if (appBanners.isNotEmpty) {
-        if (mounted) {
-          setState(() {
-            _banners = appBanners.map((b) => b.toBannerItem()).toList();
-            _isLoadingBanners = false;
-          });
-        }
-        return;
-      }
-
-      final trending = await _eventRepo.getTrending(lat: _lat, lng: _lng);
-      if (mounted) {
-        setState(() {
-          _banners = trending.map((b) => b.toBannerItem()).toList();
-          _isLoadingBanners = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _banners = [];
-          _isLoadingBanners = false;
-        });
-      }
-    }
   }
 
   Future<void> _loadPopularEvents() async {
@@ -451,88 +439,33 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Slide banner artwork bergaya TIX ID di bagian atas Home.
+  /// Slide banner editorial fitur Droptix bergaya minimalis Do512 di bagian atas Home.
   Widget _buildBanners() {
-    if (_isLoadingBanners) {
-      return Container(
-        height: 140,
-        color: AppColors.surface,
-        child: const Center(
-          child: SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.primary,
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (_banners.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
     return BannerCarousel(
-      items: _banners,
+      items: _editorialBanners,
       onTap: (item) {
-        final banner = item.appBanner;
-        if (banner is AppBanner) {
-          switch (banner.targetType) {
-            case 'sell':
-              widget.onNavigateToTab?.call(2);
-              return;
-            case 'event':
-              final eventId = int.tryParse(banner.targetPayload ?? '');
-              if (eventId != null) {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => EventDetailScreen(
-                      eventId: eventId,
-                      eventRepository: _eventRepo,
-                    ),
-                  ),
-                );
-                return;
-              }
-              break;
-            case 'category':
-              final catSlug = banner.targetPayload ?? '';
-              if (widget.onCategoryTap != null) {
-                widget.onCategoryTap!(catSlug, banner.title);
-              } else {
-                _openSearch(categorySlug: catSlug, categoryName: banner.title);
-              }
-              return;
-            case 'filter':
-              final payload = banner.targetPayload ?? 'last_minute';
-              if (widget.onResellTypeTap != null) {
-                widget.onResellTypeTap!(payload);
-              } else {
-                _openSearch(jenis: payload);
-              }
-              return;
-            case 'search':
-            default:
-              if (banner.targetPayload == 'trending') {
-                _openSearch(sort: 'tren');
-              } else {
-                final q = banner.targetPayload ?? banner.title;
-                if (widget.onSearchTap != null) {
-                  widget.onSearchTap!(q);
-                } else {
-                  _openSearch(query: q);
-                }
-              }
-              return;
-          }
-        }
-        final q = item.keyword ?? item.eventName;
-        if (widget.onSearchTap != null) {
-          widget.onSearchTap!(q);
-        } else {
-          _openSearch(query: q);
+        switch (item.targetAction) {
+          case 'limited':
+            if (widget.onResellTypeTap != null) {
+              widget.onResellTypeTap!('limited');
+            } else {
+              _openSearch(jenis: 'limited');
+            }
+            return;
+          case 'last_minute':
+            if (widget.onResellTypeTap != null) {
+              widget.onResellTypeTap!('last_minute');
+            } else {
+              _openSearch(jenis: 'last_minute');
+            }
+            return;
+          case 'sell':
+            widget.onNavigateToTab?.call(2);
+            return;
+          case 'search':
+          default:
+            _openSearch();
+            return;
         }
       },
     );

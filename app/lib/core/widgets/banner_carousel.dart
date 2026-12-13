@@ -1,26 +1,36 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimensions.dart';
+import '../theme/app_text_styles.dart';
 import 'empty_state.dart';
 import 'event_poster.dart';
 
-/// Model data banner.
+/// Model data banner editorial di Home.
 class BannerItem {
   const BannerItem({
-    required this.imageUrl,
+    this.imageUrl = '',
+    this.assetPath,
     required this.eventName,
+    this.eyebrow,
+    this.subtitle,
     this.keyword,
+    this.targetAction,
     this.appBanner,
   });
+
   final String imageUrl;
+  final String? assetPath;
   final String eventName;
+  final String? eyebrow;
+  final String? subtitle;
   final String? keyword;
+  final String? targetAction;
   final dynamic appBanner;
 }
 
-/// Carousel banner full-width ramping (rasio ~5:2, tinggi 140px) bergaya TIX ID.
-/// Menampilkan artwork gambar utuh tanpa overlay teks Flutter agar desain grafis
-/// di dalam gambar tampil bersih, disertai indikator titik bulat di tengah bawah.
+/// Carousel banner editorial full-width ramping (tinggi 140px) bergaya Do512:
+/// foto sinematik penuh + tipografi minimalis di kiri bawah (tanpa kotak tombol/badge)
+/// serta indikator titik bulat halus di pojok kanan bawah.
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({
     super.key,
@@ -74,31 +84,30 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 child: GestureDetector(
                   onTap: () => widget.onTap?.call(item),
                   behavior: HitTestBehavior.opaque,
-                  child: _BannerArtwork(item: item),
+                  child: _EditorialBannerSlide(item: item),
                 ),
               );
             },
           ),
           if (items.length > 1)
             Positioned(
-              left: 0,
-              right: 0,
-              bottom: 10,
+              right: AppSpacing.screenH,
+              bottom: 12,
               child: IgnorePointer(
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: List.generate(items.length, (i) {
                     final active = _page == i;
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(horizontal: 3.5),
-                      width: 6,
-                      height: 6,
+                      margin: const EdgeInsets.only(left: 5),
+                      width: active ? 14 : 5,
+                      height: 5,
                       decoration: BoxDecoration(
                         color: active
-                            ? AppColors.textPrimary
-                            : AppColors.textPrimary.withAlpha(105),
-                        shape: BoxShape.circle,
+                            ? AppColors.primary
+                            : AppColors.textPrimary.withAlpha(110),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                     );
                   }),
@@ -111,129 +120,158 @@ class _BannerCarouselState extends State<BannerCarousel> {
   }
 }
 
-class _BannerArtwork extends StatelessWidget {
-  const _BannerArtwork({required this.item});
+class _EditorialBannerSlide extends StatelessWidget {
+  const _EditorialBannerSlide({required this.item});
   final BannerItem item;
 
   @override
   Widget build(BuildContext context) {
     final banner = item.appBanner;
-    String? rawUrl = item.imageUrl;
+    final title = (banner != null && (banner.title as String?)?.isNotEmpty == true)
+        ? banner.title as String
+        : item.eventName;
+    final eyebrow = item.eyebrow ??
+        (banner != null ? banner.badge as String? : null);
+    final subtitle = item.subtitle ??
+        (banner != null ? banner.subtitle as String? : null);
 
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _buildBackgroundImage(),
+
+        // Scrim gelap lembut dari kiri & bawah agar teks minimalis terbaca tajam
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              stops: const [0.0, 0.58, 1.0],
+              colors: [
+                AppColors.bg.withAlpha(225),
+                AppColors.bg.withAlpha(140),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: const [0.0, 0.55, 1.0],
+              colors: [
+                Colors.transparent,
+                AppColors.bg.withAlpha(70),
+                AppColors.bg.withAlpha(215),
+              ],
+            ),
+          ),
+        ),
+
+        // Tipografi editorial minimalis di kiri bawah (gaya Do512)
+        Positioned(
+          left: AppSpacing.screenH,
+          right: 76,
+          bottom: 14,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: AppColors.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  height: 1.18,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              if (eyebrow != null && eyebrow.isNotEmpty) ...[
+                const SizedBox(height: 5),
+                Text(
+                  eyebrow.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.caption.copyWith(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    letterSpacing: 0.9,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+              if (subtitle != null && subtitle.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.caption.copyWith(
+                    fontSize: 11,
+                    color: AppColors.textPrimary.withAlpha(185),
+                    height: 1.2,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBackgroundImage() {
+    if (item.assetPath != null && item.assetPath!.isNotEmpty) {
+      return Image.asset(
+        item.assetPath!,
+        fit: BoxFit.cover,
+        alignment: Alignment.center,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, _, _) => _fallback(),
+      );
+    }
+
+    final banner = item.appBanner;
+    String? rawUrl = item.imageUrl;
     if (banner != null) {
-      final bannerUrl = banner.imageUrl as String?;
-      if (bannerUrl != null && bannerUrl.isNotEmpty) {
-        rawUrl = bannerUrl;
-      } else if (banner.type == 'hype_triptych') {
-        final rawPosters = banner.posters as List<dynamic>? ?? const [];
-        return _TriptychFallbackArtwork(posters: rawPosters);
+      final bUrl = banner.imageUrl as String?;
+      if (bUrl != null && bUrl.isNotEmpty) {
+        rawUrl = bUrl;
       }
     }
-
     final resolvedUrl = EventPoster.resolveUrl(rawUrl);
-    if (resolvedUrl == null) {
-      return _emptyArtwork();
-    }
+    if (resolvedUrl == null) return _fallback();
 
     return Image.network(
       resolvedUrl,
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
-      errorBuilder: (_, _, _) => _emptyArtwork(),
+      errorBuilder: (_, _, _) => _fallback(),
       loadingBuilder: (_, child, progress) =>
-          progress == null ? child : _emptyArtwork(),
+          progress == null ? child : _fallback(),
     );
   }
 
-  Widget _emptyArtwork() {
+  Widget _fallback() {
     return const DecoratedBox(
-      decoration: BoxDecoration(gradient: AppColors.cardGradient),
-      child: Center(
-        child: Icon(
-          Icons.confirmation_number_outlined,
-          color: AppColors.primary,
-          size: 32,
-        ),
-      ),
-    );
-  }
-}
-
-/// Fallback visual murni tanpa teks apabila banner tipe triptych belum memiliki
-/// gambar artwork khusus (`image_url` masih kosong).
-class _TriptychFallbackArtwork extends StatelessWidget {
-  const _TriptychFallbackArtwork({required this.posters});
-  final List<dynamic> posters;
-
-  @override
-  Widget build(BuildContext context) {
-    final posterList = posters.take(3).toList();
-    return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
             Color(0xFF143035),
-            Color(0xFF0C1A1E),
+            Color(0xFF0A1418),
           ],
         ),
       ),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (int i = 0; i < 3; i++) ...[
-                if (i > 0) const SizedBox(width: 10),
-                _MiniPoster(
-                  posterUrl:
-                      i < posterList.length ? posterList[i].posterUrl : null,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
     );
   }
-}
-
-class _MiniPoster extends StatelessWidget {
-  const _MiniPoster({required this.posterUrl});
-  final String? posterUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final resolvedUrl = EventPoster.resolveUrl(posterUrl);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.xs),
-      child: SizedBox(
-        width: 58,
-        height: 86,
-        child: resolvedUrl != null
-            ? Image.network(
-                resolvedUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _fallback(),
-                loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : _fallback(),
-              )
-            : _fallback(),
-      ),
-    );
-  }
-
-  Widget _fallback() => Container(
-        color: AppColors.surfaceHigh,
-        child: const Center(
-          child: Icon(
-            Icons.confirmation_number_outlined,
-            color: AppColors.primary,
-            size: 18,
-          ),
-        ),
-      );
 }
