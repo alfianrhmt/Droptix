@@ -58,7 +58,9 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
   }
 
   Future<void> _selectCity(
-      LocationController location, CityOption city) async {
+    LocationController location,
+    CityOption city,
+  ) async {
     await location.selectManualCity(city);
     if (mounted) {
       Navigator.of(context).pop();
@@ -70,7 +72,8 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
     final location = LocationScope.of(context);
     final filtered = kIndonesianCities
         .where(
-            (c) => c.name.toLowerCase().contains(_query.trim().toLowerCase()))
+          (c) => c.name.toLowerCase().contains(_query.trim().toLowerCase()),
+        )
         .toList();
     final maxHeight = MediaQuery.sizeOf(context).height * 0.82;
 
@@ -80,7 +83,7 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.screenH,
-            AppSpacing.md,
+            AppSpacing.sm,
             AppSpacing.screenH,
             AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
           ),
@@ -88,45 +91,137 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Drag handle
               Center(
                 child: Container(
                   width: 40,
                   height: 4,
+                  margin: const EdgeInsets.only(bottom: AppSpacing.md),
                   decoration: BoxDecoration(
                     color: AppColors.hairline,
                     borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                widget.isInitialPrompt
-                    ? 'Aktifkan lokasi atau pilih kotamu'
-                    : 'Pilih lokasi',
-                style: AppTextStyles.titleMedium,
+
+              // Header judul & tombol tutup
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.isInitialPrompt
+                          ? 'Aktifkan lokasi atau pilih kotamu'
+                          : 'Pilih lokasi',
+                      style: AppTextStyles.titleMedium,
+                    ),
+                  ),
+                  if (!widget.isInitialPrompt)
+                    IconButton(
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.textSecondary,
+                        size: 20,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.xs),
+              const SizedBox(height: 2),
               Text(
                 'Dipakai untuk menampilkan tiket dan acara terdekat di sekitarmu.',
-                style: AppTextStyles.bodySmall
+                style: AppTextStyles.caption
                     .copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpacing.md),
-              PrimaryButton(
-                label: 'Gunakan lokasi saat ini (GPS)',
-                icon: Icons.my_location_rounded,
-                isLoading: location.isLocating,
-                onPressed: () => _useGps(location),
+
+              // Kartu aksi GPS (tint biru-teal lembut + border outlineTeal)
+              Material(
+                color: AppColors.primary.withValues(alpha: 0.14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  side: const BorderSide(color: AppColors.outlineTeal),
+                ),
+                child: InkWell(
+                  onTap: location.isLocating ? null : () => _useGps(location),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: location.isLocating
+                              ? const Center(
+                                  child: SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.my_location_rounded,
+                                  color: AppColors.primary,
+                                  size: 18,
+                                ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Gunakan lokasi saat ini (GPS)',
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                'Deteksi otomatis kota terdekat',
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
+
               if (location.errorMessage != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
-                    color: AppColors.urgent.withValues(alpha: 0.14),
+                    color: AppColors.urgent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
-                      color: AppColors.urgent.withValues(alpha: 0.45),
+                      color: AppColors.urgent.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
@@ -134,9 +229,9 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
                       const Icon(
                         Icons.info_outline_rounded,
                         color: AppColors.urgent,
-                        size: 18,
+                        size: 16,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
                           location.errorMessage!,
@@ -148,18 +243,34 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
                   ),
                 ),
               ],
+
               const SizedBox(height: AppSpacing.md),
-              AppTextField(
+
+              // Search bar pil serasi dengan Home & Search
+              AppSearchBar(
                 controller: _searchController,
-                label: 'Atau pilih kota manual',
+                padding: EdgeInsets.zero,
                 hintText: 'Cari kota (mis. Surabaya)',
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        onPressed: () => _searchController.clear(),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: AppColors.textSecondary,
+                          size: 18,
+                        ),
+                      )
+                    : null,
               ),
               const SizedBox(height: AppSpacing.sm),
+
+              // Daftar kota berbentuk kartu membulat konsisten
               Flexible(
                 child: filtered.isEmpty
                     ? Padding(
-                        padding:
-                            const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.lg,
+                        ),
                         child: Text(
                           'Kota tidak ditemukan.',
                           textAlign: TextAlign.center,
@@ -169,55 +280,17 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
                       )
                     : ListView.separated(
                         shrinkWrap: true,
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                         itemCount: filtered.length,
-                        separatorBuilder: (_, _) => const Divider(
-                          height: 1,
-                          color: AppColors.hairline,
-                        ),
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.xs),
                         itemBuilder: (ctx, i) {
                           final city = filtered[i];
                           final isSelected =
                               !location.isGps && location.city == city.name;
-                          return ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xs,
-                              vertical: 2,
-                            ),
-                            leading: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? AppColors.primary.withValues(alpha: 0.14)
-                                    : AppColors.surfaceHigh,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.sm),
-                              ),
-                              child: Icon(
-                                Icons.location_city_rounded,
-                                size: 18,
-                                color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.textSecondary,
-                              ),
-                            ),
-                            title: Text(
-                              city.name,
-                              style: AppTextStyles.body.copyWith(
-                                color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.textPrimary,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
-                            ),
-                            trailing: isSelected
-                                ? const Icon(
-                                    Icons.check_circle_rounded,
-                                    color: AppColors.primary,
-                                  )
-                                : null,
+                          return _CityOptionTile(
+                            name: city.name,
+                            isSelected: isSelected,
                             onTap: () => _selectCity(location, city),
                           );
                         },
@@ -225,6 +298,78 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CityOptionTile extends StatelessWidget {
+  const _CityOptionTile({
+    required this.name,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String name;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 10,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.primary.withValues(alpha: 0.12)
+              : AppColors.surfaceHigh,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(
+            color: isSelected ? AppColors.outlineTeal : AppColors.hairline,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.primary.withValues(alpha: 0.18)
+                    : AppColors.bg.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Icon(
+                Icons.location_on_outlined,
+                size: 18,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                name,
+                style: AppTextStyles.bodySmall.copyWith(
+                  color:
+                      isSelected ? AppColors.primary : AppColors.textPrimary,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
+            if (isSelected)
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.primary,
+                size: 18,
+              ),
+          ],
         ),
       ),
     );
