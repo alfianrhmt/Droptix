@@ -100,10 +100,18 @@ class _SellScreenState extends State<SellScreen> {
     _editingVenue = false;
 
     // 1. Venue & Kota otomatis terisi dari template event jika ada
-    if (picked.venue != null) {
+    if (picked.category.isVoucher) {
+      _useCustomVenue = true;
+      _selectedVenue = null;
+      _customVenueController.clear();
+      _cityController.clear();
+    } else if (picked.venue != null) {
       _useCustomVenue = false;
       _selectedVenue = picked.venue;
       _cityController.text = picked.venue!.kota;
+    } else {
+      _useCustomVenue = false;
+      _selectedVenue = null;
     }
 
     // 2. Tanggal & Jam
@@ -961,8 +969,20 @@ class _SellScreenState extends State<SellScreen> {
         ] else ...[
           const SizedBox(height: AppSpacing.md),
 
-          // Section Venue
-          if (hasEventVenue && !_editingVenue) ...[
+          // Section Venue / Merchant
+          if (_isVoucher) ...[
+            AppTextField(
+              controller: _customVenueController,
+              label: 'Merchant / Lokasi penukaran (opsional)',
+              hintText: 'Kosongkan jika Online / Nasional',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              controller: _cityController,
+              label: 'Kota penukaran (opsional)',
+              hintText: 'Kosongkan jika berlaku Nasional',
+            ),
+          ] else if (hasEventVenue && !_editingVenue) ...[
             Row(
               children: [
                 Expanded(
@@ -1041,9 +1061,7 @@ class _SellScreenState extends State<SellScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    _isVoucher
-                        ? 'Merchant / Lokasi (opsional)'
-                        : (requiresVenue ? 'Venue (wajib)' : 'Venue (opsional)'),
+                    requiresVenue ? 'Venue (wajib)' : 'Venue (opsional)',
                     style: AppTextStyles.label,
                   ),
                 ),
@@ -1055,9 +1073,7 @@ class _SellScreenState extends State<SellScreen> {
                     });
                   },
                   child: Text(
-                    _useCustomVenue
-                        ? 'Pilih dari daftar'
-                        : (_isVoucher ? 'Isi nama merchant' : 'Venue lainnya'),
+                    _useCustomVenue ? 'Pilih dari daftar' : 'Venue lainnya',
                     style: AppTextStyles.caption
                         .copyWith(color: AppColors.primary),
                   ),
@@ -1068,20 +1084,14 @@ class _SellScreenState extends State<SellScreen> {
             if (_useCustomVenue) ...[
               AppTextField(
                 controller: _customVenueController,
-                label: _isVoucher
-                    ? 'Nama merchant / hotel / platform'
-                    : 'Nama venue manual',
-                hintText: _isVoucher
-                    ? 'Mis. JW Marriott, Online'
-                    : 'Mis. Gelora Bung Tomo',
+                label: 'Nama venue manual',
+                hintText: 'Mis. Gelora Bung Tomo',
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 controller: _cityController,
-                label: _isVoucher ? 'Kota penukaran (opsional)' : 'Kota acara',
-                hintText: _isVoucher
-                    ? 'Mis. Surabaya atau Nasional'
-                    : 'Contoh: Surabaya',
+                label: 'Kota acara',
+                hintText: 'Contoh: Surabaya',
               ),
             ] else ...[
               InkWell(
@@ -1115,9 +1125,7 @@ class _SellScreenState extends State<SellScreen> {
                         child: Text(
                           _selectedVenue != null
                               ? '${_selectedVenue!.nama} (${_selectedVenue!.kota})'
-                              : (_isVoucher
-                                  ? 'Online / Nasional (ketuk ubah)'
-                                  : 'Cari atau pilih venue...'),
+                              : 'Cari atau pilih venue...',
                           style: AppTextStyles.body.copyWith(
                             color: _selectedVenue != null
                                 ? AppColors.textPrimary

@@ -973,6 +973,9 @@ class _CreateEventFormState extends State<_CreateEventForm> {
                 setState(() {
                   _selectedCategory =
                       widget.categories.where((c) => c.id == id).firstOrNull;
+                  if (_selectedCategory?.isVoucher == true) {
+                    _selectedVenue = null;
+                  }
                 });
               },
             ),
@@ -985,67 +988,65 @@ class _CreateEventFormState extends State<_CreateEventForm> {
                 ? 'Mis. Steam Wallet, Voucher Hotel'
                 : 'Mis. Pestapora 2026',
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            isVoucher
-                ? 'Merchant / Lokasi (opsional)'
-                : (requiresVenue ? 'Venue (wajib)' : 'Venue (opsional)'),
-            style: AppTextStyles.label,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          InkWell(
-            onTap: _openVenuePicker,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: 14,
-              ),
-              decoration: BoxDecoration(
-                gradient: AppColors.cardGradient,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: _selectedVenue != null
-                      ? AppColors.outlineTeal
-                      : AppColors.hairline,
+          if (!isVoucher) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              requiresVenue ? 'Venue (wajib)' : 'Venue (opsional)',
+              style: AppTextStyles.label,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            InkWell(
+              onTap: _openVenuePicker,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  gradient: AppColors.cardGradient,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(
+                    color: _selectedVenue != null
+                        ? AppColors.outlineTeal
+                        : AppColors.hairline,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.search_rounded,
+                      color: _selectedVenue != null
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        _selectedVenue != null
+                            ? '${_selectedVenue!.nama} (${_selectedVenue!.kota})'
+                            : 'Cari atau pilih venue...',
+                        style: AppTextStyles.body.copyWith(
+                          color: _selectedVenue != null
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                          fontWeight: _selectedVenue != null
+                              ? FontWeight.w600
+                              : FontWeight.normal,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_drop_down_rounded,
+                      color: AppColors.textSecondary,
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.search_rounded,
-                    color: _selectedVenue != null
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
-                    size: 20,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      _selectedVenue != null
-                          ? '${_selectedVenue!.nama} (${_selectedVenue!.kota})'
-                          : (isVoucher
-                              ? 'Online / Nasional (opsional)'
-                              : 'Cari atau pilih venue...'),
-                      style: AppTextStyles.body.copyWith(
-                        color: _selectedVenue != null
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary,
-                        fontWeight: _selectedVenue != null
-                            ? FontWeight.w600
-                            : FontWeight.normal,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const Icon(
-                    Icons.arrow_drop_down_rounded,
-                    color: AppColors.textSecondary,
-                  ),
-                ],
-              ),
             ),
-          ),
+          ],
           const SizedBox(height: AppSpacing.md),
           Text(
             isVoucher
