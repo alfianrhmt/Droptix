@@ -1042,7 +1042,7 @@ class _SellScreenState extends State<SellScreen> {
               AppTextField(
                 controller: _customVenueController,
                 label: 'Nama venue manual',
-                hintText: 'Contoh: Parkir Timur Senayan',
+                hintText: 'Mis. Gelora Bung Tomo',
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
@@ -1394,7 +1394,7 @@ class _SellScreenState extends State<SellScreen> {
         AppTextField(
           controller: _seksiController,
           label: 'Kategori, seksi, atau posisi kursi (opsional)',
-          hintText: 'Contoh: CAT 1, Festival A, Kursi E12, atau Tiket Terusan',
+          hintText: 'Mis. CAT 1, Festival A, E12',
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
@@ -1419,7 +1419,7 @@ class _SellScreenState extends State<SellScreen> {
         AppTextField(
           controller: _hargaAsliController,
           label: 'Harga asli / beli (opsional, Rp)',
-          hintText: 'Contoh: 600000 (untuk tampilkan diskon)',
+          hintText: 'Mis. 600000 (untuk diskon)',
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -1617,7 +1617,7 @@ class _SellScreenState extends State<SellScreen> {
         AppTextField(
           controller: _catatanController,
           label: 'Catatan tambahan (opsional)',
-          hintText: 'Contoh: Alasan dijual, detail lokasi COD',
+          hintText: 'Mis. Alasan jual / info COD',
         ),
       ],
     );

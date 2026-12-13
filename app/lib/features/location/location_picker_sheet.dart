@@ -152,7 +152,7 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
               AppTextField(
                 controller: _searchController,
                 label: 'Atau pilih kota manual',
-                hintText: 'Cari kota (mis. Jakarta, Surabaya)',
+                hintText: 'Cari kota (mis. Surabaya)',
               ),
               const SizedBox(height: AppSpacing.sm),
               Flexible(

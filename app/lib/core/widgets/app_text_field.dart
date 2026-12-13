@@ -70,6 +70,8 @@ class _AppTextFieldState extends State<AppTextField> {
           style: AppTextStyles.body,
           decoration: InputDecoration(
             hintText: widget.hintText,
+            hintMaxLines: 1,
+            hintFadeDuration: Duration.zero,
             prefixText: widget.prefixText,
             prefixStyle: AppTextStyles.body.copyWith(
               color: AppColors.primary,

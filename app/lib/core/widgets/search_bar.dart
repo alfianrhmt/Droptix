@@ -113,6 +113,8 @@ class _AppSearchBarState extends State<AppSearchBar> {
           style: AppTextStyles.body,
           decoration: InputDecoration(
             hintText: widget.hintText,
+            hintMaxLines: 1,
+            hintFadeDuration: Duration.zero,
             hintStyle:
                 AppTextStyles.body.copyWith(color: AppColors.textSecondary),
             prefixIcon: widget.leading ??

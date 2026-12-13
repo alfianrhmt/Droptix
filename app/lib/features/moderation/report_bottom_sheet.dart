@@ -238,7 +238,7 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
               maxLines: 3,
               style: AppTextStyles.bodySmall,
               decoration: InputDecoration(
-                hintText: 'Keterangan tambahan (opsional)...',
+                hintText: 'Tulis keterangan (opsional)…',
                 hintStyle: AppTextStyles.bodySmall
                     .copyWith(color: AppColors.textSecondary),
                 counterStyle: AppTextStyles.caption

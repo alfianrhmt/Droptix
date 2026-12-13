@@ -31,6 +31,39 @@
 
   <title>droptix</title>
   <link rel="manifest" href="manifest.json">
+  <style id="droptix-input-fix">
+    /* Cegah bug placeholder ganda (native browser ::placeholder menumpuk di atas CanvasKit hintText) */
+    input.flt-text-editing::placeholder,
+    textarea.flt-text-editing::placeholder,
+    .transparentTextEditing::placeholder,
+    flt-text-editing-host input::placeholder,
+    flt-text-editing-host textarea::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+  </style>
+  <script>
+    (function () {
+      var css = 'input::placeholder, textarea::placeholder { color: transparent !important; opacity: 0 !important; -webkit-text-fill-color: transparent !important; }';
+      function patchGlassPane() {
+        var pane = document.querySelector('flt-glass-pane');
+        if (!pane || !pane.shadowRoot) return false;
+        if (!pane.shadowRoot.getElementById('droptix-shadow-input-fix')) {
+          var s = document.createElement('style');
+          s.id = 'droptix-shadow-input-fix';
+          s.textContent = css;
+          pane.shadowRoot.appendChild(s);
+        }
+        return true;
+      }
+      var obs = new MutationObserver(function () {
+        if (patchGlassPane()) obs.disconnect();
+      });
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+      window.addEventListener('load', patchGlassPane);
+    })();
+  </script>
 </head>
 <body>
   <!--

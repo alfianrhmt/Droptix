@@ -255,7 +255,7 @@ class _EventPickerSheetState extends State<_EventPickerSheet> {
         AppTextField(
           controller: _searchController,
           label: 'Cari nama event',
-          hintText: 'Contoh: Nada Senja, Pestapora, Dewa 19',
+          hintText: 'Mis. Pestapora, Dewa 19',
           textInputAction: TextInputAction.search,
           onChanged: _onSearchChanged,
           onSubmitted: (_) {
@@ -980,7 +980,7 @@ class _CreateEventFormState extends State<_CreateEventForm> {
           AppTextField(
             controller: _nameController,
             label: 'Nama event',
-            hintText: 'Contoh: Nada Senja Live in Surabaya',
+            hintText: 'Mis. Pestapora 2026',
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
@@ -1387,7 +1387,7 @@ class _VenueSearchSheetState extends State<VenueSearchSheet> {
               AppTextField(
                 controller: _searchController,
                 label: 'Cari venue atau kota',
-                hintText: 'Contoh: Grand City, Surabaya',
+                hintText: 'Mis. Grand City, Surabaya',
                 onChanged: _onSearchChanged,
               ),
               const SizedBox(height: AppSpacing.sm),
