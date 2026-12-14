@@ -1,6 +1,17 @@
 # Droptix
 
-Aplikasi agregator tiket resell — mobile-first (Flutter) dengan backend Express + PostgreSQL.
+Aplikasi **agregator tiket resell** (*Limited*, *Last-Minute*, dan *Voucher*) berbasis **mobile-first (Flutter)** dengan backend **Express.js + Socket.IO + PostgreSQL 16** serta **Dashboard Admin Web (`/admin`)**.
+
+## Fitur Utama
+
+- **Beranda & Eksplorasi Berbasis Lokasi**: Deteksi lokasi GPS / pilih kota manual, carousel banner editorial tersinkron dengan Dashboard Admin, pintasan **Limited** & **Last-Minute** (dengan timer hitung mundur *live*), 5 kategori (*Konser & Festival*, *Bioskop*, *Olahraga*, *Voucher*, *Lainnya*), dan bagian **Sedang Populer**.
+- **Pencarian & Pemeringkatan Multi-Faktor**: Filter kata kunci, kategori, jenis resell, tipe tiket (digital/fisik), rentang harga, radius jarak (Haversine), dan pemeringkatan relevansi adaptif (*Last-Minute* memprioritaskan jarak & waktu, *Limited* memprioritaskan harga).
+- **Detail Acara & Detail Tiket**: Agregasi penjual per acara, profil penjual berfoto avatar, statistik tiket, tombol **Pantau Tiket** (*event alerts* + notifikasi *in-app*), serta transparansi harga & bukti foto tiket dengan privasi kontak terjaga.
+- **Alur Jual Tiket 5 Langkah & Adaptif Voucher**: Pemilihan katalog event/template voucher, input merchant/lokasi manual khusus kategori Voucher, pengaturan harga/stok/serah terima, unggah bukti tiket, pratinjau, serta pengelolaan stok & konfirmasi ketersediaan di tab **Penjualan**.
+- **Chat Real-Time (Socket.IO)**: Percakapan langsung antara pembeli dan penjual lengkap dengan indikator belum dibaca, pelaporan konten (*moderation*), dan pemblokiran pengguna.
+- **Dashboard Admin Web (`/admin`)**: Portal web berbasis RBAC (`role = 'admin'`) untuk statistik real-time, manajemen **Banner Home**, manajemen **Event**, **Listing**, **Pengguna (Ban/Unban)**, dan peninjauan **Laporan Moderasi**.
+
+---
 
 ## Prasyarat
 
@@ -12,163 +23,137 @@ Aplikasi agregator tiket resell — mobile-first (Flutter) dengan backend Expres
 
 Cukup klik ganda berkas skrip di root folder proyek:
 - **`start-droptix.bat`**: Otomatis mengecek Docker Desktop, menyalakan database PostgreSQL & API Express, dan menjalankan aplikasi Flutter.
-- **`stop-droptix.bat`**: Menghentikan container database dan backend saat selesai digunakan untuk menghemat memori/baterai laptop.
+- **`stop-droptix.bat`**: Menghentikan container database dan backend saat selesai digunakan.
 
 ---
 
-## Menjalankan backend (Manual)
+## Menjalankan Backend & Database (Manual)
 
 ```bash
-# Salin dan isi variabel lingkungan
+# 1. Salin dan isi variabel lingkungan
 cp .env.example .env
 
-# Jalankan API + database
+# 2. Jalankan PostgreSQL 16 + Express API via Docker Compose
 docker compose up -d
 
-# Jalankan migrasi dan seed awal
+# 3. Jalankan migrasi dan seed awal
 cd backend
 npm run migrate
 npm run seed
 
-# Cek health
+# 4. Cek health endpoint
 curl http://localhost:3000/api/v1/health
 ```
 
-## Menjalankan Flutter
+### Script Database Tunggal (Siap Import)
+
+Jika ingin mengimpor struktur seluruh 14 tabel beserta data awal secara langsung ke PostgreSQL / pgAdmin / DBeaver tanpa menjalankan migrasi satu per satu, gunakan berkas SQL tunggal di:
+- **[`docs/droptix_database.sql`](docs/droptix_database.sql)**
+
+```bash
+psql -U postgres -d droptix -f docs/droptix_database.sql
+```
+
+---
+
+## Menjalankan Frontend Flutter
 
 ```bash
 cd app
 flutter pub get
+
+# Jalankan di Chrome / Mobile Emulator
 flutter run
+
+# Atau bangun versi Web produksi
+flutter build web --no-pub
 ```
 
-## Struktur repo
+---
 
-```
+## Dashboard Admin Web (`/admin`)
+
+Setelah backend berjalan pada port `3000`, Dashboard Admin dapat diakses melalui browser di:
+- **URL:** `http://localhost:3000/admin/`
+- **Akun Admin Bawaan:**
+  - **Email:** `admin@droptix.id`
+  - **Password:** `AdminDroptix123!`
+
+---
+
+## Akun Contoh Pengguna (Pengembangan / Demo)
+
+Password untuk akun pengguna hasil `npm run seed`: `Droptix123!` *(atau `AdminDroptix123!` jika diimpor langsung dari `docs/droptix_database.sql`)*.
+
+| Nama | Username | Email | Kota | No. WhatsApp | Role |
+|---|---|---|---|---|---|
+| Admin Droptix | `admin` | `admin@droptix.id` | Surabaya | `6281234567800` | `admin` |
+| Raka Pratama | `raka_pratama` | `raka@droptix.dev` | Surabaya | `6281234567801` | `user` |
+| Dina Larasati | `dina_larasati` | `dina@droptix.dev` | Surabaya | `6281234567802` | `user` |
+| Bagas Wijaya | `bagas_wijaya` | `bagas@droptix.dev` | Jakarta | `6281234567803` | `user` |
+
+---
+
+## Struktur Repositori
+
+```text
 Droptix/
-├── app/          # Proyek Flutter
-│   └── lib/
-│       ├── core/
-│       │   ├── theme/    # Token warna, tipografi, jarak, radius
-│       │   └── widgets/  # Komponen bersama
-│       └── features/     # Fitur per screen
-├── backend/      # API Express
-│   └── src/
-│       └── index.js
-├── docs/         # Dokumentasi proyek (PRD, DESIGN, TASKS, dll.)
-├── docker-compose.yml
+├── app/                          # Frontend Flutter (Mobile & Web)
+│   ├── lib/
+│   │   ├── core/                 # Theme, widgets bersama, auth, location, network
+│   │   └── features/             # Home, Search, EventDetail, ListingDetail, Sell, Chat, Saved, Profile
+│   └── test/                     # Widget & unit tests Flutter
+├── backend/                      # Backend Express.js + Socket.IO + PostgreSQL
+│   ├── admin/                    # Dashboard Admin Web (/admin)
+│   ├── db/
+│   │   ├── migrations/           # 11 berkas migrasi SQL berurutan (001–011)
+│   │   └── seed.js               # Seeder data awal idempoten
+│   ├── src/                      # Routes, middleware RBAC/JWT, realtime Socket.IO
+│   └── tests/                    # Pengujian unit & integrasi Jest
+├── docs/                         # Dokumentasi proyek, artikel ilmiah & script SQL tunggal
+│   ├── droptix_database.sql      # Script database lengkap siap import (DDL + Seed)
+│   └── ...
+├── docker-compose.yml            # Stack lokal (PostgreSQL 16 + Express API)
+├── docker-compose.prod.yml       # Stack produksi (Caddy HTTPS + backup harian)
 ├── .env.example
 └── README.md
 ```
 
-## Skrip moderasi manual (tanpa panel admin)
-
-Pada versi 1 (v1), moderasi dan peninjauan laporan dilakukan langsung oleh pengelola melalui basis data PostgreSQL (lihat juga `docs/DATABASE.md` bagian 5).
-
-Untuk menjalankan query melalui Docker Compose:
-```bash
-docker compose exec postgres psql -U postgres -d droptix
-```
-
-### 1. Meninjau laporan yang belum diproses
-```sql
--- Daftar seluruh laporan berstatus 'baru'
-SELECT r.id, r.created_at, r.reporter_id, u.nama AS reporter_nama,
-       r.target_type, r.target_id, r.alasan, r.keterangan
-FROM reports r
-JOIN users u ON u.id = r.reporter_id
-WHERE r.status = 'baru'
-ORDER BY r.created_at ASC;
-```
-
-### 2. Menyembunyikan listing atau event yang melanggar
-```sql
--- Sembunyikan listing (tidak akan tampil di pencarian dan halaman publik)
-UPDATE listings SET hidden = true, updated_at = now() WHERE id = :listing_id;
-
--- Sembunyikan event yang tidak valid atau terindikasi fiktif
-UPDATE events SET hidden = true WHERE id = :event_id;
-```
-
-### 3. Membekukan akun pelanggar (banned) & menyembunyikan listingnya
-```sql
--- Bekukan akun pengguna (otomatis memutus sesi login dan menolak token berikutnya)
-UPDATE users SET banned_at = now() WHERE id = :user_id;
-
--- Sembunyikan seluruh listing aktif milik pengguna tersebut
-UPDATE listings SET hidden = true, updated_at = now() WHERE seller_id = :user_id;
-```
-
-### 4. Menyelesaikan laporan
-```sql
--- Tandai laporan telah ditinjau dan selesai ditindak
-UPDATE reports SET status = 'selesai' WHERE id = :report_id;
-```
-
-## Akun contoh (hanya untuk pengembangan)
-
-Password untuk semua akun contoh: `Droptix123!`
-
-| Nama | Email | Kota | No. WhatsApp |
-|---|---|---|---|
-| Raka Pratama | `raka@droptix.dev` | Surabaya | `6281234567801` |
-| Dina Larasati | `dina@droptix.dev` | Surabaya | `6281234567802` |
-| Bagas Wijaya | `bagas@droptix.dev` | Jakarta | `6281234567803` |
+---
 
 ## Deployment Produksi (HTTPS & Backup Terjadwal)
 
 Droptix siap dideploy ke server publik (VPS/Cloud) menggunakan `docker-compose.prod.yml`:
-1. **Caddy Reverse Proxy**: Mengatur sertifikat SSL/TLS otomatis (Let's Encrypt / HTTPS) dan menangani routing HTTP serta WebSocket.
-2. **PostgreSQL**: Data persisten pada volume `pgdata`, healthcheck otomatis.
-3. **Penyimpanan Unggahan Persisten**: Berkas foto tiket dan poster tersimpan di volume `uploads_data`.
-4. **Backup Terjadwal**: Kontainer backup harian otomatis menjalankan `pg_dump` setiap pukul 02:00 dan menyimpan arsip terkompresi `.sql.gz` dengan retensi 7 hari.
+1. **Caddy Reverse Proxy**: Sertifikat SSL/TLS otomatis (Let's Encrypt / HTTPS) untuk HTTP dan WebSocket.
+2. **PostgreSQL 16**: Volume persisten `pgdata` dengan healthcheck otomatis.
+3. **Penyimpanan Unggahan Persisten**: Foto tiket & poster pada volume `uploads_data`.
+4. **Backup Terjadwal**: Kontainer backup menjalankan `pg_dump` otomatis setiap pukul 02:00 dengan retensi 7 hari.
 
 ```bash
-# 1. Siapkan .env produksi
 cp .env.example .env
-# Edit .env: ubah DOMAIN ke domain publik Anda (mis. api.droptix.app), DB_PASSWORD, dan JWT_SECRET
-
-# 2. Jalankan stack produksi
 docker compose -f docker-compose.prod.yml up -d --build
-
-# 3. Jalankan migrasi database
 docker compose -f docker-compose.prod.yml exec api npm run migrate
 docker compose -f docker-compose.prod.yml exec api npm run seed
-
-# 4. Verifikasi status dan health check
-docker compose -f docker-compose.prod.yml ps
-curl https://api.droptix.app/api/v1/health
 ```
 
 ## Membangun APK Rilis Android
 
-Aplikasi Flutter dapat dibangun menjadi APK rilis bertanda tangan (*signed release APK*) yang langsung mengarah ke server publik:
-
 ```bash
 cd app
-
-# 1. (Opsional) Konfigurasi keystore rilis
-cp android/key.properties.example android/key.properties
-# Edit android/key.properties dengan lokasi dan password keystore Anda.
-# Jika tidak diisi, build secara otomatis menggunakan signing key debug yang valid.
-
-# 2. Bangun APK rilis dengan target server publik
 flutter build apk --release --dart-define=API_BASE_URL=https://api.droptix.app/api/v1
 ```
 
-Berkas keluaran APK rilis akan tersedia di:
-`app/build/app/outputs/flutter-apk/app-release.apk`
+Berkas APK keluaran tersedia di `app/build/app/outputs/flutter-apk/app-release.apk`.
 
 ## Menjalankan Pengujian (Testing)
 
 ```bash
-# Pengujian Backend (129 pengujian unit & integrasi)
+# Pengujian Backend (Jest — unit & integrasi API, RBAC admin, relevansi, Socket.IO)
 cd backend
 npm test
 
-# Pengujian Flutter (79 pengujian unit & widget)
+# Pengujian Frontend Flutter (unit & widget tests + static analysis)
 cd app
-flutter test --no-pub
 flutter analyze --no-pub
+flutter test --no-pub
 ```
-
