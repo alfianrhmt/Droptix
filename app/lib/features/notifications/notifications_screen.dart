@@ -29,10 +29,34 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   late NotificationRepository _repo;
   bool _repoInitialized = false;
 
+  final ScrollController _scrollController = ScrollController();
+  double _scrollOffset = 0;
+
   List<AppNotificationItem> _items = [];
   int _unreadCount = 0;
   bool _isLoading = true;
   String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final offset = _scrollController.offset.clamp(0.0, 140.0);
+    if ((offset - _scrollOffset).abs() > 1.5) {
+      setState(() => _scrollOffset = offset);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -129,39 +153,109 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isScrolled = _scrollOffset > 8;
+    final glowOpacity = (1.0 - (_scrollOffset / 120.0)).clamp(0.0, 1.0);
+
     return AppBackground(
+      glowOpacity: glowOpacity,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          leading: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: CircleAvatar(
-              backgroundColor: AppColors.surfaceHigh,
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back_rounded,
-                    color: AppColors.textPrimary, size: 20),
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-            ),
-          ),
-          title: Text('Notifikasi', style: AppTextStyles.titleMedium),
-          actions: [
-            if (_unreadCount > 0)
-              TextButton(
-                onPressed: _handleMarkAllAsRead,
-                child: Text(
-                  'Tandai dibaca',
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Scroll-aware header serasi dengan EventDetail & Sell
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                decoration: BoxDecoration(
+                  color: isScrolled ? AppColors.bg : Colors.transparent,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isScrolled
+                          ? AppColors.hairline
+                          : Colors.transparent,
+                    ),
+                  ),
+                ),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenH,
+                  AppSpacing.sm,
+                  AppSpacing.screenH,
+                  AppSpacing.sm,
+                ),
+                child: SizedBox(
+                  height: 44,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceHigh,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.hairline),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: AppColors.textPrimary,
+                            size: 20,
+                          ),
+                          padding: EdgeInsets.zero,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          'Notifikasi',
+                          style: AppTextStyles.titleMedium.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (_unreadCount > 0) ...[
+                        const SizedBox(width: AppSpacing.xs),
+                        Material(
+                          color: AppColors.primary.withValues(alpha: 0.14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.full),
+                            side: const BorderSide(
+                              color: AppColors.outlineTeal,
+                            ),
+                          ),
+                          child: InkWell(
+                            onTap: _handleMarkAllAsRead,
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.full),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 7,
+                              ),
+                              child: Text(
+                                'Tandai dibaca',
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
-          ],
+
+              Expanded(child: _buildBody()),
+            ],
+          ),
         ),
-        body: _buildBody(),
       ),
     );
   }
@@ -182,10 +276,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
 
     if (_items.isEmpty) {
-      return const EmptyState(
-        icon: Icons.notifications_none_rounded,
-        message:
-            'Belum ada notifikasi.\nAktifkan "Pantau Tiket" di halaman acara agar kami beritahu saat tiket baru tersedia.',
+      return RefreshIndicator(
+        color: AppColors.primary,
+        backgroundColor: AppColors.surfaceHigh,
+        onRefresh: _fetchNotifications,
+        child: ListView(
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.65,
+              child: const EmptyState(
+                icon: Icons.notifications_none_rounded,
+                message:
+                    'Belum ada notifikasi.\nAktifkan "Pantau Tiket" di halaman acara agar kami beritahu saat tiket baru tersedia.',
+              ),
+            ),
+          ],
+        ),
       );
     }
 
@@ -194,114 +302,160 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       backgroundColor: AppColors.surfaceHigh,
       onRefresh: _fetchNotifications,
       child: ListView.separated(
+        controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: 32),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenH,
+          AppSpacing.xs,
+          AppSpacing.screenH,
+          AppSpacing.xl,
+        ),
         itemCount: _items.length,
-        separatorBuilder: (_, _) =>
-            const Divider(height: 1, color: AppColors.divider),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) {
           final item = _items[index];
-          return _buildNotificationRow(item);
+          return _buildNotificationCard(item);
         },
       ),
     );
   }
 
-  Widget _buildNotificationRow(AppNotificationItem item) {
-    return Material(
-      color: item.isRead ? Colors.transparent : AppColors.surface,
-      child: InkWell(
-        onTap: () => _handleNotificationTap(item),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screenH,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Poster / Ikon
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: item.eventPosterUrl != null &&
-                          item.eventPosterUrl!.isNotEmpty
-                      ? EventPoster(
-                          title: item.eventName ?? item.title,
-                          posterUrl: item.eventPosterUrl,
-                          width: 48,
-                          borderRadius: AppRadius.sm,
-                        )
-                      : Container(
-                          color: AppColors.surfaceHigh,
-                          child: const Icon(
-                            Icons.confirmation_number_outlined,
-                            color: AppColors.primary,
-                            size: 22,
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
+  Widget _buildNotificationCard(AppNotificationItem item) {
+    final isUnread = !item.isRead;
+    final hasTarget = item.listingId != null || item.eventId != null;
 
-              // Konten
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item.title,
-                            style: AppTextStyles.label.copyWith(
-                              color: item.isRead
-                                  ? AppColors.textPrimary
-                                  : AppColors.primary,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: BoxDecoration(
+        gradient: isUnread ? null : AppColors.cardGradient,
+        color: isUnread ? AppColors.primary.withValues(alpha: 0.09) : null,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(
+          color: isUnread ? AppColors.outlineTeal : AppColors.hairline,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _handleNotificationTap(item),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Thumbnail konsentris 52x52 (radius 12 di dalam kartu radius 20)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  child: SizedBox(
+                    width: 52,
+                    height: 52,
+                    child: item.eventPosterUrl != null &&
+                            item.eventPosterUrl!.isNotEmpty
+                        ? EventPoster(
+                            title: item.eventName ?? item.title,
+                            posterUrl: item.eventPosterUrl,
+                            width: 52,
+                            borderRadius: AppRadius.md,
+                          )
+                        : Container(
+                            decoration: BoxDecoration(
+                              color: isUnread
+                                  ? AppColors.primary.withValues(alpha: 0.16)
+                                  : AppColors.surfaceHigh,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.md),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            child: const Icon(
+                              Icons.confirmation_number_outlined,
+                              color: AppColors.primary,
+                              size: 22,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          _formatRelativeTime(item.createdAt),
-                          style: AppTextStyles.caption
-                              .copyWith(color: AppColors.textSecondary),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.body,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: item.isRead
-                            ? AppColors.textSecondary
-                            : AppColors.textPrimary,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(width: AppSpacing.md),
 
-              // Titik belum dibaca
-              if (!item.isRead) ...[
-                const SizedBox(width: AppSpacing.sm),
-                Container(
-                  margin: const EdgeInsets.only(top: 6),
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
+                // Konten notifikasi
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (isUnread) ...[
+                            Container(
+                              width: 7,
+                              height: 7,
+                              margin: const EdgeInsets.only(right: 6),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.primary
+                                        .withValues(alpha: 0.55),
+                                    blurRadius: 6,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          Expanded(
+                            child: Text(
+                              item.title,
+                              style: AppTextStyles.label.copyWith(
+                                color: isUnread
+                                    ? AppColors.primary
+                                    : AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Text(
+                            _formatRelativeTime(item.createdAt),
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.textSecondary,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              item.body,
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: isUnread
+                                    ? AppColors.textPrimary
+                                    : AppColors.textSecondary,
+                                height: 1.35,
+                              ),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (hasTarget) ...[
+                            const SizedBox(width: 6),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              size: 18,
+                              color: AppColors.textSecondary,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ],
+            ),
           ),
         ),
       ),
