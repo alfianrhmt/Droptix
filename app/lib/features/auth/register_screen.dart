@@ -20,13 +20,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _waCtrl = TextEditingController();
   final _kotaCtrl = TextEditingController();
 
+  final _scrollController = ScrollController();
+  double _scrollOffset = 0;
+
   bool _setujuSyarat = false;
   String? _generalError;
   Map<String, String> _fieldErrors = const {};
   bool _submitting = false;
 
   @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final offset = _scrollController.offset.clamp(0.0, 140.0);
+    if ((offset - _scrollOffset).abs() > 1.5) {
+      setState(() => _scrollOffset = offset);
+    }
+  }
+
+  @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _usernameCtrl.dispose();
     _namaCtrl.dispose();
     _emailCtrl.dispose();
@@ -108,136 +127,242 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final termsError = _fieldErrors['setuju_syarat'];
+    final isScrolled = _scrollOffset > 8;
+    final glowOpacity = (1.0 - (_scrollOffset / 120.0)).clamp(0.0, 1.0);
 
     return AppBackground(
+      glowOpacity: glowOpacity,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Daftar')),
+        backgroundColor: Colors.transparent,
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.screenH),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Buat akun Droptix',
-                  style: AppTextStyles.titleLarge,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Isi data dirimu untuk mulai jual beli tiket.',
-                  style: AppTextStyles.bodySmall
-                      .copyWith(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                if (_generalError != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: AppColors.urgent.withAlpha(38),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    child: Text(
-                      _generalError!,
-                      style: AppTextStyles.bodySmall
-                          .copyWith(color: AppColors.urgent),
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                decoration: BoxDecoration(
+                  color: isScrolled ? AppColors.bg : Colors.transparent,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isScrolled
+                          ? AppColors.hairline
+                          : Colors.transparent,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
-                AppTextField(
-                  label: 'Username',
-                  controller: _usernameCtrl,
-                  hintText: 'rakapratama',
-                  prefixText: '@',
-                  textInputAction: TextInputAction.next,
-                  errorText: _fieldErrors['username'],
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  label: 'Nama lengkap',
-                  controller: _namaCtrl,
-                  hintText: 'Contoh: Raka Pratama',
-                  textInputAction: TextInputAction.next,
-                  errorText: _fieldErrors['nama'],
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenH,
+                  AppSpacing.sm,
+                  AppSpacing.screenH,
+                  AppSpacing.sm,
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  label: 'Email',
-                  controller: _emailCtrl,
-                  hintText: 'nama@email.com',
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  errorText: _fieldErrors['email'],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  label: 'Password',
-                  controller: _passwordCtrl,
-                  hintText: 'Minimal 8 karakter',
-                  obscureText: true,
-                  textInputAction: TextInputAction.next,
-                  errorText: _fieldErrors['password'],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  label: 'No. WhatsApp (opsional)',
-                  controller: _waCtrl,
-                  hintText: '081234567890',
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
-                  errorText: _fieldErrors['no_wa'],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  label: 'Kota (opsional)',
-                  controller: _kotaCtrl,
-                  hintText: 'Contoh: Surabaya',
-                  textInputAction: TextInputAction.done,
-                  errorText: _fieldErrors['kota'],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  onTap: () =>
-                      setState(() => _setujuSyarat = !_setujuSyarat),
+                child: SizedBox(
+                  height: 44,
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Checkbox(
-                        value: _setujuSyarat,
-                        activeColor: AppColors.primary,
-                        checkColor: AppColors.onPrimary,
-                        onChanged: (v) =>
-                            setState(() => _setujuSyarat = v ?? false),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceHigh,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.hairline),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: AppColors.textPrimary,
+                            size: 20,
+                          ),
+                          padding: EdgeInsets.zero,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
                       ),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
-                          'Saya menyetujui Syarat Penggunaan dan Kebijakan Privasi Droptix.',
-                          style: AppTextStyles.bodySmall
-                              .copyWith(color: AppColors.textPrimary),
+                          'Daftar',
+                          style: AppTextStyles.titleMedium.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
                   ),
                 ),
-                if (termsError != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(left: AppSpacing.md),
-                    child: Text(
-                      termsError,
-                      style: AppTextStyles.caption
-                          .copyWith(color: AppColors.urgent),
-                    ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screenH,
+                    AppSpacing.md,
+                    AppSpacing.screenH,
+                    AppSpacing.xl,
                   ),
-                ],
-                const SizedBox(height: AppSpacing.xl),
-                PrimaryButton(
-                  label: 'Daftar',
-                  isLoading: _submitting,
-                  onPressed: _submit,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Buat akun Droptix',
+                        style: AppTextStyles.titleLarge,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Isi data dirimu untuk mulai jual beli tiket.',
+                        style: AppTextStyles.bodySmall
+                            .copyWith(color: AppColors.textSecondary),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      if (_generalError != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: AppColors.urgent.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            border: Border.all(
+                              color: AppColors.urgent.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                size: 18,
+                                color: AppColors.urgent,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Expanded(
+                                child: Text(
+                                  _generalError!,
+                                  style: AppTextStyles.bodySmall
+                                      .copyWith(color: AppColors.urgent),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      AppTextField(
+                        label: 'Username',
+                        controller: _usernameCtrl,
+                        hintText: 'rakapratama',
+                        prefixText: '@',
+                        textInputAction: TextInputAction.next,
+                        errorText: _fieldErrors['username'],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppTextField(
+                        label: 'Nama lengkap',
+                        controller: _namaCtrl,
+                        hintText: 'Contoh: Raka Pratama',
+                        textInputAction: TextInputAction.next,
+                        errorText: _fieldErrors['nama'],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppTextField(
+                        label: 'Email',
+                        controller: _emailCtrl,
+                        hintText: 'nama@email.com',
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        errorText: _fieldErrors['email'],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppTextField(
+                        label: 'Password',
+                        controller: _passwordCtrl,
+                        hintText: 'Minimal 8 karakter',
+                        obscureText: true,
+                        textInputAction: TextInputAction.next,
+                        errorText: _fieldErrors['password'],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppTextField(
+                        label: 'No. WhatsApp (opsional)',
+                        controller: _waCtrl,
+                        hintText: '081234567890',
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        errorText: _fieldErrors['no_wa'],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppTextField(
+                        label: 'Kota (opsional)',
+                        controller: _kotaCtrl,
+                        hintText: 'Contoh: Surabaya',
+                        textInputAction: TextInputAction.done,
+                        errorText: _fieldErrors['kota'],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                          vertical: AppSpacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: AppColors.cardGradient,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          border: Border.all(
+                            color: termsError != null
+                                ? AppColors.urgent.withValues(alpha: 0.45)
+                                : AppColors.hairline,
+                          ),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          onTap: () =>
+                              setState(() => _setujuSyarat = !_setujuSyarat),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Checkbox(
+                                value: _setujuSyarat,
+                                activeColor: AppColors.primary,
+                                checkColor: AppColors.onPrimary,
+                                onChanged: (v) =>
+                                    setState(() => _setujuSyarat = v ?? false),
+                              ),
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 12),
+                                  child: Text(
+                                    'Saya menyetujui Syarat Penggunaan dan Kebijakan Privasi Droptix.',
+                                    style: AppTextStyles.bodySmall
+                                        .copyWith(color: AppColors.textPrimary),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (termsError != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Padding(
+                          padding: const EdgeInsets.only(left: AppSpacing.xs),
+                          child: Text(
+                            termsError,
+                            style: AppTextStyles.caption
+                                .copyWith(color: AppColors.urgent),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.xl),
+                      PrimaryButton(
+                        label: 'Daftar',
+                        isLoading: _submitting,
+                        onPressed: _submit,
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
